@@ -1,4 +1,4 @@
-# Corporate IS — лабораторные работы №1–3
+# Corporate IS — лабораторные работы №1–4
 
 Учебный справочник сотрудников на Django 5.2 и PostgreSQL 16. В Django Admin можно искать сотрудников по ФИО и должности, фильтровать по дате приёма.
 
@@ -7,53 +7,55 @@
 1. [Лабораторная №1 — Django, PostgreSQL и Docker Compose](https://github.com/jennved/corporate-is-lab1/tree/lab-1). Справочник сотрудников и панель администратора.
 2. [Лабораторная №2 — Git и REST API](https://github.com/jennved/corporate-is-lab1/tree/lab-2). Отделы, связи между моделями и Django REST Framework. [Pull Request и саморевью](https://github.com/jennved/corporate-is-lab1/pull/1).
 3. [Лабораторная №3 — настройки Django, пользователи и оптимизация SQL](https://github.com/jennved/corporate-is-lab1/tree/lab-3). [Настройки](https://github.com/jennved/corporate-is-lab1/pull/2) · [Пользователи](https://github.com/jennved/corporate-is-lab1/pull/3) · [Логирование и SQL](https://github.com/jennved/corporate-is-lab1/pull/4).
+4. [Лабораторная №4 — Docker и Git Flow](https://github.com/jennved/corporate-is-lab1/tree/lab-4). Контейнеры Django и PostgreSQL, Ruff и pre-commit.
 
-## Первый запуск
+## Запуск в Docker
 
-Нужны Python 3.12 и Docker с Compose v2. Откройте терминал в корне проекта. Команды для Linux и macOS приведены ниже. В Windows PowerShell замените вторую команду на `.venv\Scripts\Activate.ps1`.
+Для запуска нужны Git, Docker Engine с Compose v2 или Docker Desktop. Команды для нового клона выполняются в Bash.
+
+```bash
+git clone --branch develop https://github.com/jennved/corporate-is-lab1.git
+cd corporate-is-lab1
+cp .env.example .env
+```
+
+В файле `.env` задаются уникальный SECRET_KEY и пароль POSTGRES_PASSWORD. В DATABASE_URL используется тот же пароль. Для генерации обоих значений при наличии Python вместо копирования шаблона доступна команда `python3 init_env.py`.
+
+```bash
+docker compose up -d --build
+docker compose ps
+docker compose exec web python manage.py migrate
+docker compose exec web python manage.py createsuperuser
+docker compose exec web python manage.py test
+```
+
+[Панель администратора](http://localhost:8000/admin/) · [REST API](http://localhost:8000/api/) · [Сотрудники](http://localhost:8000/api/employees/)
+
+Для пустой базы демонстрационные записи загружаются командой `docker compose exec web python manage.py loaddata demo`. Учебный API доступен локально без авторизации.
+
+### Сервисы и данные
+
+Сервис web запускается после успешной проверки db. В контейнере используется адрес db:5432, на хосте — 127.0.0.1 и POSTGRES_HOST_PORT. WEB_PORT задаёт порт веб-сервера на хосте. Исходный код подключён в /app. Изменения Python подхватываются автоматически, после изменения зависимостей требуется повторная сборка.
+
+Данные PostgreSQL хранятся в томе pgdata. Для существующей базы сохраняются прежние имя проекта Compose, POSTGRES_DB, POSTGRES_USER и POSTGRES_PASSWORD. Команда `docker compose down` сохраняет том, а `docker compose down -v` удаляет его вместе с данными.
+
+### Проверки на хосте
 
 ```bash
 python3 -m venv .venv
 source .venv/bin/activate
-python -m pip install -r requirements.txt
-python init_env.py
-docker compose up -d --wait
-python manage.py migrate
-python manage.py createsuperuser
-python manage.py runserver
+pip install -r requirements/dev.txt
+pre-commit install
+pre-commit run --all-files
 ```
 
-Скрипт init_env.py один раз создаёт .env из .env.example со случайными ключом и паролем. Сохраните этот файл локально. Для повторного запуска активируйте окружение, выполните `docker compose up -d` и после готовности базы запустите `python manage.py runserver`. Проект предназначен для локальной разработки с DEBUG=True.
+### Ветки
 
-## Проверка
-
-Откройте [Django Admin](http://127.0.0.1:8000/admin/), войдите под созданной учётной записью и в разделе «Сотрудники» нажмите Add. Заполните ФИО, должность и дату приёма, сохраните и повторите ещё дважды. Для быстрого просмотра на пустой базе можно загрузить копию трёх сотрудников и двух отделов командой `python manage.py loaddata demo`. Загрузка файла не создаёт событий в журнале админки.
-
-Во втором терминале с активным окружением проверьте данные и запустите тест формы.
-
-```bash
-docker compose exec db psql -U corporate_is -d corporate_is -c "SELECT * FROM employees_employee;"
-python manage.py test
-```
-
-Для остановки нажмите Ctrl+C в терминале сервера и выполните `docker compose down`. Данные сохранятся в томе pgdata.
+Релизы хранятся в main, разработка ведётся в develop. Ветки feature/* создаются от develop и возвращаются в неё через Pull Request с merge-коммитом. Ветки release/* создаются от develop, hotfix/* — от main. Релизы и исправления попадают в обе основные ветки.
 
 ## Лабораторная №2. REST API
 
-[PR №1 с саморевью](https://github.com/jennved/corporate-is-lab1/pull/1) добавляет отделы. Каждый сотрудник относится максимум к одному отделу. При удалении отдела сотрудники сохраняются, а поле department становится null.
-
-Команды запуска для настроенной базы текущей версии. При первом запуске достаточно инструкции в начале README. Если порт 8000 занят, укажите другой порт после runserver и замените его в адресах.
-
-```bash
-python -m pip install -r requirements.txt
-docker compose up -d --wait
-python manage.py migrate
-python manage.py runserver
-```
-
-Откройте [интерфейс DRF](http://127.0.0.1:8000/api/) в браузере. Учебный API разрешает изменения без авторизации. Запускайте его только локально с тестовыми данными.
-
-Для обоих ресурсов GET возвращает список, POST создаёт запись. По адресу с ID доступны GET, PUT, PATCH и DELETE. Пример для Bash с демонстрационными данными на пустой базе после `python manage.py loaddata demo` (curl 7.82+).
+Для обоих ресурсов GET возвращает список, POST создаёт запись. По адресу с ID доступны GET, PUT, PATCH и DELETE. Пример для Bash с демонстрационными данными на пустой базе после `docker compose exec web python manage.py loaddata demo` (curl 7.82+).
 
 ```bash
 api=http://127.0.0.1:8000/api
