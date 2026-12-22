@@ -5,7 +5,7 @@ import { Link, useSearchParams } from 'react-router'
 import { api, toApiError, type Order, type OrderStatus } from '../api/client'
 import { ordersQuery } from '../api/orders'
 import { formatDate, formatPrice } from '../lib/format'
-import { statusLabels, transitionLabels } from '../lib/statuses'
+import { primaryFirst, statusLabels, transitionLabels } from '../lib/statuses'
 
 const statuses = Object.keys(statusLabels) as OrderStatus[]
 
@@ -43,7 +43,7 @@ function OrderRow({ order }: { order: Order }) {
       <td>{formatPrice(order.total)}</td>
       <td>{order.status_display}</td>
       <td className="actions">
-        {order.allowed_transitions.map((status) => (
+        {primaryFirst(order.allowed_transitions).map((status) => (
           <button
             key={status}
             type="button"

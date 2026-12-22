@@ -34,6 +34,7 @@ test('менеджер подтверждает новый заказ', async ({
   await loginAs(page, manager, testPassword, '/manager/orders?status=new')
   const row = page.locator('.table tr').first()
   const number = await row.locator('td').first().innerText()
+  await expect(row.locator("td.actions > button").first()).toHaveText("Подтвердить")
   await row.getByRole('button', { name: 'Подтвердить' }).click()
 
   const dialog = page.getByRole('dialog')
