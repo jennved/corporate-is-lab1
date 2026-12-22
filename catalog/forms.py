@@ -11,3 +11,7 @@ class ReviewForm(forms.ModelForm):
             "rating": forms.Select(choices=[(i, "★" * i) for i in range(5, 0, -1)]),
             "text": forms.Textarea(attrs={"rows": 3}),
         }
+
+
+class SubscriptionForm(forms.Form):
+    email = forms.EmailField()

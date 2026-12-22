@@ -118,7 +118,9 @@ def change_status(order, new_status, *, by, comment=""):
         )
     if new_status == Order.Status.CANCELLED:
         for item in order.items.order_by("product_id"):
-            Product.objects.filter(pk=item.product_id).update(stock=F("stock") + item.quantity)
+            product = Product.objects.select_for_update().get(pk=item.product_id)
+            product.stock += item.quantity
+            product.save(update_fields=["stock"])
 
     old_status = order.status
     order.status = new_status

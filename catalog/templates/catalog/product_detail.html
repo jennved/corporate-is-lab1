@@ -25,6 +25,12 @@
         <input type="hidden" name="next" value="{{ request.path }}">
         <button class="btn btn-success text-nowrap">В корзину</button>
       </form>
+    {% else %}
+      <form method="post" action="{% url 'catalog:subscribe' product.slug %}" class="mb-3">
+        {% csrf_token %}
+        {% if not user.email %}<label>Email <input name="email" type="email" required></label>{% endif %}
+        <button class="btn btn-primary">Сообщить о поступлении</button>
+      </form>
     {% endif %}
     <p>{{ product.description|linebreaksbr }}</p>
   </div>
