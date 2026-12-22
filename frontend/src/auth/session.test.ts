@@ -4,7 +4,7 @@ import { guestCart } from '../cart/guestCart'
 import { queryClient } from '../queryClient'
 import { server } from '../test/server'
 import { makeProduct } from '../test/fixtures'
-import { login, requireUser } from './session'
+import { login, priceChanges, requireUser } from './session'
 
 beforeEach(() => {
   localStorage.clear()
@@ -46,4 +46,18 @@ test('неверный пароль — понятное сообщение', as
     ),
   )
   await expect(login('buyer', 'wrong')).rejects.toThrow('Неверное имя пользователя или пароль')
+})
+
+test('сравнивает цену гостя с ответом сервера', async () => {
+  guestCart.add(makeProduct({ id: 8, price: '100.00' }))
+  server.use(
+    http.post('*/api/auth/token/', () => HttpResponse.json({ access: 'a', refresh: 'r' })),
+    http.post('*/api/cart/merge/', () => HttpResponse.json({
+      items: [{ product_id: 8, name: 'Книга', price: '105.00' }], count: 1, total: '105.00',
+    })),
+  )
+  await login('buyer', 'secret')
+  expect(queryClient.getQueryData(priceChanges().queryKey)).toEqual([
+    { name: 'Книга', before: '100.00', after: '105.00' },
+  ])
 })

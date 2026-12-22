@@ -1,3 +1,4 @@
+import { priceChanges } from '../auth/session'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useForm, useWatch } from 'react-hook-form'
@@ -13,6 +14,7 @@ export default function CheckoutPage() {
   const navigate = useNavigate()
   const queryClient = useQueryClient()
   const cart = useCart()
+  const { data: changes } = useQuery(priceChanges())
   const { data: me } = useQuery(meQuery())
   const {
     register,
@@ -40,6 +42,8 @@ export default function CheckoutPage() {
       applyServerErrors(toApiError(response, error), setError, checkoutFields)
       return
     }
+    queryClient.setQueryData(priceChanges().queryKey, [])
+    void queryClient.invalidateQueries({ queryKey: ['products'] })
     queryClient.setQueryData(cartQuery().queryKey, { items: [], count: 0, total: '0.00' })
     void queryClient.invalidateQueries({ queryKey: ['orders'] })
     navigate(`/orders/${data.id}`, { replace: true, state: { justPlaced: true } })
@@ -59,6 +63,9 @@ export default function CheckoutPage() {
   return (
     <form className="details narrow form" onSubmit={handleSubmit(onSubmit)} noValidate>
       <h1>Оформление заказа</h1>
+      {changes?.map(({name, before, after}) => (
+        <p key={name} role="status">{name}. Цена изменилась: было {formatPrice(before)}, стало {formatPrice(after)}</p>
+      ))}
       <p>
         Товаров: {cart.count} на {formatPrice(cart.total)}. Доставка курьером — 500 ₽, от 5000 ₽
         бесплатно.
