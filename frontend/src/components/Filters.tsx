@@ -6,43 +6,44 @@ const SEARCH_DELAY = 300
 
 export default function Filters() {
   const [searchParams, setSearchParams] = useSearchParams()
-  const [query, setQuery] = useState(searchParams.get('q') ?? '')
-  const searchTimer = useRef<number | undefined>(undefined)
+  const [draft, setDraft] = useState({ source: searchParams, values: searchParams })
+  const timer = useRef<number | undefined>(undefined)
+  const values = draft.source === searchParams ? draft.values : searchParams
 
-  useEffect(() => () => window.clearTimeout(searchTimer.current), [])
+  useEffect(() => () => window.clearTimeout(timer.current), [searchParams])
 
-  function update(name: string, value: string) {
-    setSearchParams(
-      (prev) => {
-        const next = new URLSearchParams(prev)
-        if (value) next.set(name, value)
-        else next.delete(name)
-        next.delete('page')
-        return next
-      },
-      { replace: name === 'q' },
-    )
-  }
+  function update(name: string, value: string, delayed = false) {
+    window.clearTimeout(timer.current)
+    const next = new URLSearchParams(values)
+    if (value) next.set(name, value)
+    else next.delete(name)
+    next.delete('page')
+    setDraft({ source: searchParams, values: next })
 
-  function handleSearch(value: string) {
-    setQuery(value)
-    window.clearTimeout(searchTimer.current)
-    searchTimer.current = window.setTimeout(() => update('q', value.trim()), SEARCH_DELAY)
+    function apply() {
+      const result = new URLSearchParams(next)
+      const q = result.get('q')?.trim()
+      if (q) result.set('q', q)
+      else result.delete('q')
+      setSearchParams(result, { replace: delayed })
+    }
+    if (delayed) timer.current = window.setTimeout(apply, SEARCH_DELAY)
+    else apply()
   }
 
   return (
     <form className="filters" role="search" onSubmit={(e) => e.preventDefault()}>
       <label>
         Поиск
-        <input type="search" value={query} onChange={(e) => handleSearch(e.target.value)} />
+        <input type="search" value={values.get('q') ?? ''} onChange={(e) => update('q', e.target.value, true)} />
       </label>
       <label>
         Цена от
         <input
           type="number"
           min={0}
-          defaultValue={searchParams.get('price_min') ?? ''}
-          onBlur={(e) => update('price_min', e.target.value)}
+          value={values.get('price_min') ?? ''}
+          onChange={(e) => update('price_min', e.target.value, true)}
         />
       </label>
       <label>
@@ -50,8 +51,8 @@ export default function Filters() {
         <input
           type="number"
           min={0}
-          defaultValue={searchParams.get('price_max') ?? ''}
-          onBlur={(e) => update('price_max', e.target.value)}
+          value={values.get('price_max') ?? ''}
+          onChange={(e) => update('price_max', e.target.value, true)}
         />
       </label>
       <label className="inline">

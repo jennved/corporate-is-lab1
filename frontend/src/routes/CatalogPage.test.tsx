@@ -52,3 +52,22 @@ test('подсказка ведёт на исправленный запрос',
   await userEvent.click(await screen.findByText('Канбан'))
   expect(screen.getByTestId('location')).toHaveTextContent('/?q=' + encodeURIComponent('Канбан'))
 })
+
+test('поиск и обе цены формируют один запрос через 300 мс', async () => {
+  const calls: URLSearchParams[] = []
+  server.use(http.get('*/api/catalog/products/', ({ request }) => {
+    calls.push(new URL(request.url).searchParams)
+    return HttpResponse.json({ count: 0, results: [] })
+  }))
+  renderRoute(<CatalogPage />, '/?page=2')
+  await screen.findByText(/Ничего не найдено/)
+  calls.length = 0
+  await userEvent.type(screen.getByLabelText('Поиск'), 'код')
+  await userEvent.type(screen.getByLabelText('Цена от'), '100')
+  await userEvent.type(screen.getByLabelText('до'), '900')
+  expect(calls).toHaveLength(0)
+  await screen.findByText(/price_max=900/)
+  await new Promise(resolve => setTimeout(resolve, 70))
+  expect(calls).toHaveLength(1)
+  expect(Object.fromEntries(calls[0])).toEqual({ q: 'код', price_min: '100', price_max: '900' })
+})
