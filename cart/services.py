@@ -25,6 +25,10 @@ def get_cart(request, create=False):
 def set_quantity(cart, product, quantity):
     """Ставит количество товара в корзине, но не больше остатка. Возвращает итоговое."""
     Cart.objects.select_for_update().get(pk=cart.pk)
+    return _set_quantity(cart, product, quantity)
+
+
+def _set_quantity(cart, product, quantity):
     if quantity > 0 and not product.is_active:
         raise ValidationError("Товар снят с продажи.")
     quantity = min(quantity, product.stock)
@@ -40,7 +44,7 @@ def set_quantity(cart, product, quantity):
 def add_to_cart(cart, product, quantity=1):
     Cart.objects.select_for_update().get(pk=cart.pk)
     current = cart.items.filter(product=product).values_list("quantity", flat=True).first() or 0
-    return set_quantity(cart, product, current + quantity)
+    return _set_quantity(cart, product, current + quantity)
 
 
 @transaction.atomic
