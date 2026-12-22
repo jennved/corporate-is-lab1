@@ -2,7 +2,11 @@ from django.contrib import admin
 
 from .models import Department, Employee
 
-admin.site.register(Department)
+
+@admin.register(Department)
+class DepartmentAdmin(admin.ModelAdmin):
+    search_fields = ("name",)
+    ordering = ("name",)
 
 
 @admin.register(Employee)
