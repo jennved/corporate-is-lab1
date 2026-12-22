@@ -2,6 +2,11 @@
 
 Учебный справочник сотрудников на Django 5.2 и PostgreSQL 16. В Django Admin можно искать сотрудников по ФИО и должности, фильтровать по дате приёма.
 
+## Лабораторные работы
+
+1. [Лабораторная №1 — Django, PostgreSQL и Docker Compose](https://github.com/jennved/corporate-is-lab1/tree/lab-1). Справочник сотрудников и панель администратора.
+2. [Лабораторная №2 — Git и REST API](https://github.com/jennved/corporate-is-lab1/tree/lab-2). Отделы, связи между моделями и Django REST Framework. [Pull Request и саморевью](https://github.com/jennved/corporate-is-lab1/pull/1).
+
 ## Первый запуск
 
 Нужны Python 3.12 и Docker с Compose v2. Откройте терминал в корне проекта. Команды для Linux и macOS приведены ниже. В Windows PowerShell замените вторую команду на `.venv\Scripts\Activate.ps1`.
