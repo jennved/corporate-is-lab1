@@ -1,3 +1,4 @@
+import Pagination from '../components/Pagination'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Link, useSearchParams } from 'react-router'
 import { api, toApiError, type Order, type OrderStatus } from '../api/client'
@@ -94,6 +95,7 @@ export default function ManagerOrdersPage() {
           </tbody>
         </table>
       )}
+      {data && <Pagination count={data.count} />}
     </section>
   )
 }
