@@ -51,7 +51,11 @@ export function refreshAccessToken(): Promise<boolean> {
   refreshing ??= (async () => {
     const previous = tokens.access()
     if (cookieMode) {
-      const { data } = await cookieApi.POST('/api/auth/refresh/', { headers: await csrfHeaders() })
+      const session = await csrfSession()
+      if (!session.has_refresh) return false
+      const { data } = await cookieApi.POST('/api/auth/refresh/', {
+        headers: { 'X-CSRFToken': session.csrf },
+      })
       if (!data || previous !== tokens.access()) return false
       tokens.save(data)
       return true
@@ -115,8 +119,12 @@ export const cookieApi = createClient<paths>({
   fetch: request => fetch(request),
 })
 
-export async function csrfHeaders() {
+async function csrfSession() {
   const { data, response, error } = await cookieApi.GET('/api/auth/csrf/')
   if (!data) throw toApiError(response, error)
-  return { 'X-CSRFToken': data.csrf }
+  return data
+}
+
+export async function csrfHeaders() {
+  return { 'X-CSRFToken': (await csrfSession()).csrf }
 }

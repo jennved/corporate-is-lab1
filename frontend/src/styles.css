@@ -2,9 +2,9 @@
   --bg: #f5f6f8;
   --surface: #ffffff;
   --text: #1f2328;
-  --muted: #656d76;
+  --muted: #505963;
   --border: #d0d7de;
-  --accent: #1f6feb;
+  --accent: #1555b5;
   --danger: #cf222e;
   --success: #1a7f37;
   font-family: system-ui, 'Segoe UI', Roboto, sans-serif;
@@ -155,6 +155,7 @@ button:disabled {
 }
 
 .product-image {
+  height: auto;
   display: block;
   max-width: 360px;
   width: 100%;
@@ -376,3 +377,8 @@ dialog { border: 1px solid var(--border); border-radius: 12px; color: var(--text
 dialog::backdrop { background: rgb(20 30 55 / 45%); }
 .details { overflow-x: auto; }
 .header, .nav, .actions { flex-wrap: wrap; }
+
+.footer {
+  padding: 16px 24px;
+  font-size: 13px;
+}

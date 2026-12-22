@@ -41,7 +41,9 @@ export default function RootLayout() {
               </button>
             </>
           ) : (
-            <NavLink to="/login">Войти</NavLink>
+            <NavLink to="/login"
+            onMouseEnter={() => void import('../auth/LoginPage')}
+            onFocus={() => void import('../auth/LoginPage')}>Войти</NavLink>
           )}
         </nav>
       </header>
@@ -53,6 +55,10 @@ export default function RootLayout() {
           <Outlet />
         </main>
       </div>
+      <footer className="footer muted">
+        Версия {import.meta.env.VITE_APP_VERSION ?? 'dev'}
+        {window.shopConfig?.phone && <span> · Поддержка {window.shopConfig.phone}</span>}
+      </footer>
     </>
   )
 }

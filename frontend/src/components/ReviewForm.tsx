@@ -1,7 +1,7 @@
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useQueryClient } from '@tanstack/react-query'
 import { useForm, useWatch } from 'react-hook-form'
-import { z } from 'zod'
+import { z } from '../lib/zod'
 import { api, toApiError } from '../api/client'
 import { productQuery } from '../api/queries'
 
