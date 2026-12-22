@@ -37,12 +37,13 @@ class OrderApiTests(APITestCase):
             "/api/orders/",
             {
                 "full_name": "Покупатель",
-                "phone": "+7913",
+                "phone": "8 (913) 000-00-00",
                 "email": "b@example.com",
                 "delivery_method": "pickup",
             },
         )
         self.assertEqual(response.status_code, 201, response.data)
+        self.assertEqual(response.data["phone"], "+79130000000")
         return response.data["id"]
 
     def test_anonymous_gets_401(self):
@@ -61,7 +62,7 @@ class OrderApiTests(APITestCase):
             "/api/orders/",
             {
                 "full_name": "Покупатель",
-                "phone": "+7913",
+                "phone": "8 (913) 000-00-00",
                 "email": "b@example.com",
                 "delivery_method": "courier",
             },
@@ -72,7 +73,7 @@ class OrderApiTests(APITestCase):
             "/api/orders/",
             {
                 "full_name": "Покупатель",
-                "phone": "+7913",
+                "phone": "8 (913) 000-00-00",
                 "email": "b@example.com",
                 "delivery_method": "courier",
                 "address": "ул. Каменская, 56",
