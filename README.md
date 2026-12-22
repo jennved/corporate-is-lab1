@@ -200,3 +200,34 @@ prod exec -T db psql -U shop -d shop_restore -c 'SELECT count(*) FROM orders_ord
 ```
 
 Восстановление выполняется в пустую базу shop_restore. Для отката между совместимыми версиями 1.0.1 и 1.0.0 при наличии обоих образов значение APP_VERSION в .env.prod меняется на целевую версию. Команда `prod up -d --no-build` переключает образ, `prod restart nginx` обновляет адрес приложения. Команда `prod down` останавливает стенд с сохранением томов.
+
+## Контрольная точка №1
+
+[Версия 1.1.0](https://github.com/jennved/corporate-is-lab1/tree/v1.1.0) · номер в группе 3
+
+- [№4. Сообщить о поступлении](https://github.com/jennved/corporate-is-lab1/pull/14). На странице отсутствующего товара доступна подписка по email. При пополнении с нуля после фиксации транзакции отправляется письмо со ссылкой. SHOP_URL задаёт адрес магазина для писем.
+- [№9. Кэш каталога](https://github.com/jennved/corporate-is-lab1/pull/15). Дерево категорий и данные карточки хранятся в Redis до пяти минут. Изменения товара, категории или отзыва сбрасывают кэш. REDIS_URL задаёт адрес Redis. При недоступности сервера данные читаются из PostgreSQL. В тестах используется LocMemCache.
+
+### Демонстрационные учётные записи
+
+После миграций и `setup_groups` в окружении разработки следующие команды создают покупателя `demo_buyer` и менеджера `demo_manager` без прав суперпользователя. Пароли задаются интерактивно.
+
+```bash
+docker compose exec web python manage.py shell -c '
+from datetime import date
+from accounts.models import User
+from employees.models import Employee, Department
+from django.contrib.auth.models import Group
+from django.db import transaction
+with transaction.atomic():
+    User.objects.create_user("demo_buyer", email="buyer@example.com")
+    department, _ = Department.objects.get_or_create(name="Продажи")
+    employee = Employee.objects.create(full_name="Анна Иванова", position="Менеджер", hired_at=date.today(), department=department)
+    manager = User.objects.create_user("demo_manager", email="manager@example.com", employee=employee, is_staff=True)
+    manager.groups.add(Group.objects.get(name="Менеджеры магазина"))
+'
+docker compose exec web python manage.py changepassword demo_buyer
+docker compose exec web python manage.py changepassword demo_manager
+```
+
+При обновлении стенда с 1.0.1 в .env.prod добавляются SHOP_URL=https://localhost и REDIS_URL=redis://redis:6379/0. Для сборки версии 1.1.0 используется APP_VERSION=1.1.0. Миграция добавляет таблицу подписок и совместима с кодом 1.0.1. Для отката и возврата меняется APP_VERSION, затем выполняются `prod up -d --no-build` и `prod restart nginx`.
