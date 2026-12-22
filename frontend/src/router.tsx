@@ -1,5 +1,7 @@
 import type { RouteObject } from 'react-router'
+import { orderQuery } from './api/orders'
 import { categoriesQuery, productQuery, productsQuery } from './api/queries'
+import { meQuery, requireManager, requireUser } from './auth/session'
 import { parseCatalogParams } from './lib/catalogParams'
 import { queryClient } from './queryClient'
 import CatalogPage from './routes/CatalogPage'
@@ -14,8 +16,9 @@ export const routes: RouteObject[] = [
     Component: RootLayout,
     ErrorBoundary: RouteError,
     HydrateFallback: () => <p className="muted">Загрузка…</p>,
-    loader: () => {
+    loader: async () => {
       void queryClient.prefetchQuery(categoriesQuery())
+      await queryClient.ensureQueryData(meQuery())
       return null
     },
     children: [
@@ -36,6 +39,50 @@ export const routes: RouteObject[] = [
           await queryClient.ensureQueryData(productQuery(params.slug!))
           return null
         },
+      },
+      { path: 'cart', lazy: async () => ({ Component: (await import('./cart/CartPage')).default }) },
+      { path: 'login', lazy: async () => ({ Component: (await import('./auth/LoginPage')).default }) },
+      { path: 'register', lazy: async () => ({ Component: (await import('./auth/RegisterPage')).default }) },
+      {
+        path: 'checkout',
+        lazy: async () => ({ Component: (await import('./orders/CheckoutPage')).default }),
+        loader: async ({ request }) => {
+          await requireUser(request)
+          return null
+        },
+      },
+      {
+        path: 'orders',
+        lazy: async () => ({ Component: (await import('./orders/OrdersPage')).default }),
+        loader: async ({ request }) => {
+          await requireUser(request)
+          return null
+        },
+      },
+      {
+        path: 'orders/:orderId',
+        lazy: async () => ({ Component: (await import('./orders/OrderPage')).default }),
+        ErrorBoundary: RouteError,
+        loader: async ({ request, params }) => {
+          await requireUser(request)
+          await queryClient.ensureQueryData(orderQuery(Number(params.orderId)))
+          return null
+        },
+      },
+      {
+        path: 'manager',
+        ErrorBoundary: RouteError,
+        loader: async ({ request }) => {
+          await requireManager(request)
+          return null
+        },
+        children: [
+          {
+            path: 'orders',
+            // раздел менеджера загружается отдельным файлом, только когда он нужен
+            lazy: async () => ({ Component: (await import('./manager/ManagerOrdersPage')).default }),
+          },
+        ],
       },
       { path: '*', Component: NotFoundPage },
     ],

@@ -1,3 +1,7 @@
+import { lazy, Suspense } from 'react'
+import { meQuery } from '../auth/session'
+import { useQuery } from '@tanstack/react-query'
+import AddToCartButton from '../components/AddToCartButton'
 import Breadcrumbs from "../components/Breadcrumbs"
 import { useSuspenseQuery } from '@tanstack/react-query'
 import { useParams } from 'react-router'
@@ -5,8 +9,11 @@ import { productQuery } from '../api/queries'
 import Reviews from '../components/Reviews'
 import { formatPrice } from '../lib/format'
 
+const ReviewForm = lazy(() => import('../components/ReviewForm'))
+
 export default function ProductPage() {
   const { slug } = useParams() as { slug: string }
+  const { data: me } = useQuery(meQuery())
   const { data: product } = useSuspenseQuery(productQuery(slug))
 
   return (
@@ -22,9 +29,11 @@ export default function ProductPage() {
       <p className={product.in_stock ? 'muted' : 'error'}>
         {product.in_stock ? `В наличии: ${product.stock} шт.` : 'Нет в наличии'}
       </p>
+      <AddToCartButton product={product} />
       <p>{product.description}</p>
       <h2>Отзывы ({product.reviews_count})</h2>
       <Reviews slug={slug} />
+      {me && <Suspense fallback={<p>Загрузка формы…</p>}><ReviewForm key={slug} slug={slug} /></Suspense>}
     </article>
   )
 }
