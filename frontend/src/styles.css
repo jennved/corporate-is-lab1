@@ -372,3 +372,7 @@ button.secondary {
 .stars input { position: absolute; opacity: 0; width: 1px; }
 .stars span { font-size: 2rem; color: #a45b00; }
 .stars input:focus-visible + span { outline: 2px solid var(--accent); }
+dialog { border: 1px solid var(--border); border-radius: 12px; color: var(--text); background: var(--surface); }
+dialog::backdrop { background: rgb(20 30 55 / 45%); }
+.details { overflow-x: auto; }
+.header, .nav, .actions { flex-wrap: wrap; }

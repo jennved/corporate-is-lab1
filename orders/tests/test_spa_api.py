@@ -92,6 +92,19 @@ class SpaApiTests(APITestCase):
         self.assertEqual(response.status_code, 400)
         self.assertIn("delivery_method", response.data)
 
+    def test_manager_cancellation_requires_comment(self):
+        self.client.force_authenticate(self.buyer)
+        self.client.post("/api/cart/items/", {"product": self.book.pk})
+        order = self.client.post("/api/orders/", {**CHECKOUT, "delivery_method": "pickup"}).data
+        self.client.force_authenticate(self.manager)
+        url = f"/api/orders/{order['id']}/status/"
+        response = self.client.post(url, {"status": "cancelled", "comment": "  "})
+        self.assertEqual(response.status_code, 400)
+        self.assertIn("comment", response.data)
+        response = self.client.post(url, {"status": "cancelled", "comment": "Нет поставки"})
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.data["status"], "cancelled")
+
     def test_allowed_transitions_only_for_manager(self):
         self.client.force_authenticate(self.buyer)
         self.client.post("/api/cart/items/", {"product": self.book.pk})

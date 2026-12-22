@@ -1,3 +1,4 @@
+import { useRef, useState } from 'react'
 import Pagination from '../components/Pagination'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Link, useSearchParams } from 'react-router'
@@ -14,9 +15,11 @@ function isStatus(value: string | null): value is OrderStatus {
 
 function OrderRow({ order }: { order: Order }) {
   const queryClient = useQueryClient()
+  const dialog = useRef<HTMLDialogElement>(null)
+  const [target, setTarget] = useState<OrderStatus>('confirmed')
+  const [comment, setComment] = useState('')
   const change = useMutation({
     mutationFn: async (status: OrderStatus) => {
-      const comment = status === 'cancelled' ? (window.prompt('Причина отмены') ?? '') : ''
       const { data, error, response } = await api.POST('/api/orders/{id}/status/', {
         params: { path: { id: order.id } },
         body: { status, comment },
@@ -24,7 +27,10 @@ function OrderRow({ order }: { order: Order }) {
       if (error) throw toApiError(response, error)
       return data
     },
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['orders'] }),
+    onSuccess: () => {
+      dialog.current?.close()
+      return queryClient.invalidateQueries({ queryKey: ['orders'] })
+    },
   })
 
   return (
@@ -43,12 +49,37 @@ function OrderRow({ order }: { order: Order }) {
             type="button"
             className={status === 'cancelled' ? 'secondary' : undefined}
             disabled={change.isPending}
-            onClick={() => change.mutate(status)}
+            onClick={() => {
+              change.reset()
+              setTarget(status)
+              setComment('')
+              dialog.current?.showModal()
+              dialog.current?.querySelector('textarea')?.focus()
+            }}
           >
             {transitionLabels[status]}
           </button>
         ))}
-        {change.error && <span className="error">{change.error.message}</span>}
+        <dialog ref={dialog} aria-label={transitionLabels[target]}>
+          <form className="form" onSubmit={event => {
+            event.preventDefault()
+            change.mutate(target)
+          }}>
+            <h2>{transitionLabels[target]} заказ №{order.id}?</h2>
+            <label>
+              {target === 'cancelled' ? 'Причина отмены' : 'Комментарий'}
+              <textarea required={target === 'cancelled'} maxLength={300} value={comment}
+                onChange={event => setComment(event.target.value)} />
+            </label>
+            {change.error && <p role="alert">{change.error.message}</p>}
+            <button disabled={change.isPending || (target === 'cancelled' && !comment.trim())}>
+              Применить
+            </button>
+            <button type="button" className="secondary" onClick={() => dialog.current?.close()}>
+              Назад
+            </button>
+          </form>
+        </dialog>
       </td>
     </tr>
   )
