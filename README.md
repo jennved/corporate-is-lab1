@@ -1,6 +1,6 @@
-# Corporate IS — лабораторные работы №1–4
+# Corporate IS — лабораторные работы №1–5
 
-Учебный справочник сотрудников на Django 5.2 и PostgreSQL 16. В Django Admin можно искать сотрудников по ФИО и должности, фильтровать по дате приёма.
+Учебный интернет-магазин со справочником сотрудников на Django 5.2 и PostgreSQL 16. В Django Admin можно искать сотрудников по ФИО и должности, фильтровать по дате приёма.
 
 ## Лабораторные работы
 
@@ -8,6 +8,7 @@
 2. [Лабораторная №2 — Git и REST API](https://github.com/jennved/corporate-is-lab1/tree/lab-2). Отделы, связи между моделями и Django REST Framework. [Pull Request и саморевью](https://github.com/jennved/corporate-is-lab1/pull/1).
 3. [Лабораторная №3 — настройки Django, пользователи и оптимизация SQL](https://github.com/jennved/corporate-is-lab1/tree/lab-3). [Настройки](https://github.com/jennved/corporate-is-lab1/pull/2) · [Пользователи](https://github.com/jennved/corporate-is-lab1/pull/3) · [Логирование и SQL](https://github.com/jennved/corporate-is-lab1/pull/4).
 4. [Лабораторная №4 — Docker и Git Flow](https://github.com/jennved/corporate-is-lab1/tree/lab-4). Контейнеры Django и PostgreSQL, Ruff и pre-commit.
+5. [Лабораторная №5 — каталог интернет-магазина](https://github.com/jennved/corporate-is-lab1/tree/lab-5). Поиск PostgreSQL, фильтры, регистрация, отзывы и REST API.
 
 ## Запуск в Docker
 
@@ -25,13 +26,14 @@ cp .env.example .env
 docker compose up -d --build
 docker compose ps
 docker compose exec web python manage.py migrate
+docker compose exec web python manage.py seed_catalog --images
 docker compose exec web python manage.py createsuperuser
 docker compose exec web python manage.py test
 ```
 
-[Панель администратора](http://localhost:8000/admin/) · [REST API](http://localhost:8000/api/) · [Сотрудники](http://localhost:8000/api/employees/)
+[Витрина](http://localhost:8000/) · [Панель администратора](http://localhost:8000/admin/) · [REST API](http://localhost:8000/api/) · [Сотрудники](http://localhost:8000/api/employees/)
 
-Для пустой базы демонстрационные записи загружаются командой `docker compose exec web python manage.py loaddata demo`. Учебный API доступен локально без авторизации.
+Для пустой базы демонстрационные записи загружаются командой `docker compose exec web python manage.py loaddata demo`. Чтение каталога доступно без входа. Для публикации отзыва требуется авторизация.
 
 ### Сервисы и данные
 
@@ -97,3 +99,21 @@ curl -i -X DELETE "$api/employees/$id/"
 | HTML с формой DRF | 15 | 2 |
 
 Поле department_name вызывало 13 однотипных запросов к отделам. Один и тот же отдел загружался 7 раз, второй — 6 раз. После select_related("department") данные сотрудников и названия отделов приходят одним запросом с LEFT OUTER JOIN. В HTML остаётся отдельный запрос для списка отделов в форме.
+
+## Лабораторная №5. Каталог
+
+Команда `seed_catalog --images` загружает 10 категорий и 30 товаров с изображениями. Повторный запуск обновляет записи по артикулу. Витрина выводит по 12 товаров на страницу, API товаров, сотрудников и отделов — по 20 записей в поле `results`.
+
+| Адрес | Назначение |
+| --- | --- |
+| [Каталог](http://localhost:8000/) | Поиск, фильтрация, сортировка и переход по страницам |
+| [Регистрация](http://localhost:8000/accounts/signup/) | Создание учётной записи покупателя |
+| [Категории](http://localhost:8000/api/catalog/categories/) | Список категорий с указанием родителя |
+| [Товары](http://localhost:8000/api/catalog/products/?category=kettles&price_max=3000&ordering=price) | Чайники до 3000 ₽ по возрастанию цены |
+| [Отзывы](http://localhost:8000/api/catalog/products/nb-001/reviews/) | GET возвращает опубликованные отзывы, POST принимает оценку от 1 до 5 и текст |
+
+Параметры витрины и API совпадают — `q`, `category`, `price_min`, `price_max`, `in_stock`, `on_sale`, `ordering` и `page`. Поиск учитывает русские словоформы, фразы в кавычках и исключения через минус. При опечатке витрина предлагает похожие названия.
+
+Один покупатель может оставить один отзыв на товар. Скрытые отзывы не участвуют в расчёте рейтинга.
+
+Тесты каталога запускаются командой `docker compose exec web python manage.py test catalog`.
