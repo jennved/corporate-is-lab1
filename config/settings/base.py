@@ -14,6 +14,7 @@ DATABASES["default"]["CONN_MAX_AGE"] = env.int("DB_CONN_MAX_AGE", default=60)
 
 INSTALLED_APPS = [
     "rest_framework",
+    "django_filters",
     "employees",
     "accounts",
     "django.contrib.admin",
