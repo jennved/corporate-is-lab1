@@ -58,15 +58,15 @@ class ProductDetailView(DetailView):
 class ReviewCreateView(LoginRequiredMixin, View):
     def post(self, request, slug):
         product = get_object_or_404(Product.objects.active(), slug=slug)
-        if Review.objects.filter(product=product, author=request.user).exists():
-            messages.error(request, "Вы уже оставили отзыв на этот товар.")
-            return redirect(product)
         form = ReviewForm(request.POST)
         if form.is_valid():
-            form.instance.product = product
-            form.instance.author = request.user
-            form.save()
-            messages.success(request, "Спасибо за отзыв!")
+            _, created = Review.objects.get_or_create(
+                product=product, author=request.user, defaults=form.cleaned_data
+            )
+            if created:
+                messages.success(request, "Спасибо за отзыв!")
+            else:
+                messages.error(request, "Вы уже оставили отзыв на этот товар.")
         else:
             messages.error(request, "Отзыв не сохранён: проверьте оценку и текст.")
         return redirect(product)
