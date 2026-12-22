@@ -140,3 +140,19 @@ class OrderServiceTests(TestCase):
             change_status(order, Order.Status.DELIVERED, by=self.manager)  # пропустили «доставку»
         with self.assertRaises(OrderError):
             cancel_by_customer(order, self.user)  # заказ уже в работе
+
+    def test_mail_failure_keeps_order(self):
+        from unittest.mock import patch
+
+        add_to_cart(self.cart, self.book, 1)
+        with (
+            patch("orders.notifications.send_mail", side_effect=OSError("SMTP unavailable")),
+            self.assertLogs("orders.notifications", level="ERROR") as errors,
+            self.captureOnCommitCallbacks(execute=True),
+        ):
+            order = self.order()
+        self.assertIn(f"№{order.pk}", errors.output[0])
+        self.assertTrue(Order.objects.filter(pk=order.pk).exists())
+        self.book.refresh_from_db()
+        self.assertEqual(self.book.stock, 4)
+        self.assertFalse(self.cart.items.exists())

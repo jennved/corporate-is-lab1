@@ -10,3 +10,5 @@ venv
 .vscode
 media
 staticfiles
+.coverage
+htmlcov/

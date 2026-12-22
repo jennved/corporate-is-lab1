@@ -1,6 +1,6 @@
-# Corporate IS — лабораторные работы №1–5
+# Corporate IS — лабораторные работы №1–6
 
-Учебный интернет-магазин со справочником сотрудников на Django 5.2 и PostgreSQL 16. В Django Admin можно искать сотрудников по ФИО и должности, фильтровать по дате приёма.
+Учебный интернет-магазин со справочником сотрудников на Django 6.1 и PostgreSQL 16. В Django Admin можно искать сотрудников по ФИО и должности, фильтровать по дате приёма.
 
 ## Лабораторные работы
 
@@ -9,6 +9,7 @@
 3. [Лабораторная №3 — настройки Django, пользователи и оптимизация SQL](https://github.com/jennved/corporate-is-lab1/tree/lab-3). [Настройки](https://github.com/jennved/corporate-is-lab1/pull/2) · [Пользователи](https://github.com/jennved/corporate-is-lab1/pull/3) · [Логирование и SQL](https://github.com/jennved/corporate-is-lab1/pull/4).
 4. [Лабораторная №4 — Docker и Git Flow](https://github.com/jennved/corporate-is-lab1/tree/lab-4). Контейнеры Django и PostgreSQL, Ruff и pre-commit.
 5. [Лабораторная №5 — каталог интернет-магазина](https://github.com/jennved/corporate-is-lab1/tree/lab-5). Поиск PostgreSQL, фильтры, регистрация, отзывы и REST API.
+6. [Лабораторная №6 — корзина, заказы и JWT](https://github.com/jennved/corporate-is-lab1/tree/lab-6). [Оформление и панель менеджера](https://github.com/jennved/corporate-is-lab1/pull/7).
 
 ## Запуск в Docker
 
@@ -26,6 +27,7 @@ cp .env.example .env
 docker compose up -d --build
 docker compose ps
 docker compose exec web python manage.py migrate
+docker compose exec web python manage.py setup_groups
 docker compose exec web python manage.py seed_catalog --images
 docker compose exec web python manage.py createsuperuser
 docker compose exec web python manage.py test
@@ -57,22 +59,22 @@ pre-commit run --all-files
 
 ## Лабораторная №2. REST API
 
-Для обоих ресурсов GET возвращает список, POST создаёт запись. По адресу с ID доступны GET, PUT, PATCH и DELETE. Пример для Bash с демонстрационными данными на пустой базе после `docker compose exec web python manage.py loaddata demo` (curl 7.82+).
+В текущей версии запросы к сотрудникам и отделам требуют токена с правами на соответствующую операцию. Переменная ACCESS содержит действующий access-токен. Для обоих ресурсов GET возвращает список, POST создаёт запись. По адресу с ID доступны GET, PUT, PATCH и DELETE. Пример для Bash с демонстрационными данными на пустой базе после `docker compose exec web python manage.py loaddata demo` (curl 7.82+).
 
 ```bash
 api=http://127.0.0.1:8000/api
-curl "$api/departments/"
-curl "$api/employees/"
-curl "$api/employees/" --json '{"full_name":"Иванова Анна","position":"Менеджер","hired_at":"2026-09-15","department":1}'
+curl -H "Authorization: Bearer $ACCESS" "$api/departments/"
+curl -H "Authorization: Bearer $ACCESS" "$api/employees/"
+curl -H "Authorization: Bearer $ACCESS" "$api/employees/" --json '{"full_name":"Иванова Анна","position":"Менеджер","hired_at":"2026-09-15","department":1}'
 ```
 
 Из ответа POST скопируйте id созданной записи. Следующие команды изменят и удалят только выбранную запись.
 
 ```bash
 read -p "ID нового сотрудника: " id
-curl "$api/employees/$id/"
-curl -X PATCH "$api/employees/$id/" --json '{"position":"Ведущий менеджер"}'
-curl -i -X DELETE "$api/employees/$id/"
+curl -H "Authorization: Bearer $ACCESS" "$api/employees/$id/"
+curl -X PATCH -H "Authorization: Bearer $ACCESS" "$api/employees/$id/" --json '{"position":"Ведущий менеджер"}'
+curl -i -X DELETE -H "Authorization: Bearer $ACCESS" "$api/employees/$id/"
 ```
 
 После DELETE ожидается статус 204, при повторном GET по тому же ID — 404.
@@ -117,3 +119,41 @@ curl -i -X DELETE "$api/employees/$id/"
 Один покупатель может оставить один отзыв на товар. Скрытые отзывы не участвуют в расчёте рейтинга.
 
 Тесты каталога запускаются командой `docker compose exec web python manage.py test catalog`.
+
+## Лабораторная №6. Корзина и заказы
+
+[Корзина](http://localhost:8000/cart/) · [Мои заказы](http://localhost:8000/orders/) · [Панель менеджера](http://localhost:8000/admin/orders/order/) · [Mailpit](http://localhost:8025/)
+
+При входе гостевая корзина объединяется с корзиной покупателя. При оформлении PostgreSQL блокирует строки товаров в порядке их идентификаторов. В заказе сохраняются цена и название на момент покупки. Курьерская доставка стоит 500 ₽ при сумме после скидки меньше 5 000 ₽. Самовывоз бесплатный.
+
+### Отмена и лимит промокода
+
+Отмена возвращает товары на склад. Счётчик промокода сохраняет каждое успешное оформление, включая отменённые заказы. Для акции с ограниченным числом применений это исключает повторное использование одного места в лимите через цикл покупок и отмен. При ошибке оформления транзакция откатывается, и попытка не учитывается.
+
+### Доступ и уведомления
+
+Команда `setup_groups` создаёт группу «Менеджеры магазина». У менеджера включён статус персонала, назначена эта группа и заполнена карточка сотрудника. Статус заказа меняется через действия в админке или API. Удаление заказов в админке запрещено. После фиксации транзакции письма поступают на SMTP-сервер mailpit:1025.
+
+| Метод и путь | Назначение |
+| --- | --- |
+| POST `/api/auth/token/` | По username и password выдаёт access на 15 минут и refresh на 7 дней |
+| POST `/api/auth/token/refresh/` | Обновляет access по refresh |
+| GET `/api/cart/` | Содержимое корзины и итоговая стоимость |
+| POST `/api/cart/items/` | Добавление товара по product и quantity |
+| PATCH, DELETE `/api/cart/items/<product_id>/` | Изменение количества или удаление |
+| GET, POST `/api/orders/` | Список заказов или оформление из корзины |
+| GET `/api/orders/<id>/` | Состав, суммы и история заказа |
+| POST `/api/orders/<id>/cancel/` | Отмена собственного нового заказа |
+| POST `/api/orders/<id>/status/` | Изменение статуса с правом orders.change_order |
+
+Каталог доступен без входа. Защищённые маршруты принимают `Authorization: Bearer <access>` или сессию Django. Без авторизации API возвращает 401, при нехватке прав — 403. Для покупателя чужой заказ возвращает 404. Чтение списка сотрудников требует права `employees.view_employee`.
+
+### Тесты и покрытие
+
+```bash
+docker compose exec web python manage.py test --settings=config.settings.test
+docker compose exec web coverage run manage.py test --settings=config.settings.test
+docker compose exec web coverage report
+```
+
+В контейнере прошли 37 тестов. Покрытие строк кода — **88%**. Дополнительные проверки охватывают недоступность почты после оформления, ограничение количества товара при PATCH и запрет отмены чужого заказа.
