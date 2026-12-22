@@ -1,4 +1,4 @@
-# Corporate IS — лабораторные работы №1–7
+# Corporate IS — лабораторные работы №1–8
 
 Учебный интернет-магазин со справочником сотрудников на Django 6.1 и PostgreSQL 16. В Django Admin можно искать сотрудников по ФИО и должности, фильтровать по дате приёма.
 
@@ -11,6 +11,7 @@
 5. [Лабораторная №5 — каталог интернет-магазина](https://github.com/jennved/corporate-is-lab1/tree/lab-5). Поиск PostgreSQL, фильтры, регистрация, отзывы и REST API.
 6. [Лабораторная №6 — корзина, заказы и JWT](https://github.com/jennved/corporate-is-lab1/tree/lab-6). [Оформление и панель менеджера](https://github.com/jennved/corporate-is-lab1/pull/7).
 7. [Лабораторная №7 — HTTPS, Git Flow и резервное копирование](https://github.com/jennved/corporate-is-lab1/tree/lab-7). [Журнал изменений](CHANGELOG.md).
+8. [Лабораторная №8 — каталог на React и TypeScript](https://github.com/jennved/corporate-is-lab1/tree/lab-8). [Ревью ProductList](REVIEW.md).
 
 ## Запуск в Docker
 
@@ -31,7 +32,7 @@ docker compose exec web python manage.py migrate
 docker compose exec web python manage.py setup_groups
 docker compose exec web python manage.py seed_catalog --images
 docker compose exec web python manage.py createsuperuser
-docker compose exec web python manage.py test
+docker compose exec web python manage.py test --settings=config.settings.test
 ```
 
 [Витрина](http://localhost:8000/) · [Панель администратора](http://localhost:8000/admin/) · [REST API](http://localhost:8000/api/) · [Сотрудники](http://localhost:8000/api/employees/)
@@ -231,3 +232,26 @@ docker compose exec web python manage.py changepassword demo_manager
 ```
 
 При обновлении стенда с 1.0.1 в .env.prod добавляются SHOP_URL=https://localhost и REDIS_URL=redis://redis:6379/0. Для сборки версии 1.1.0 используется APP_VERSION=1.1.0. Миграция добавляет таблицу подписок и совместима с кодом 1.0.1. Для отката и возврата меняется APP_VERSION, затем выполняются `prod up -d --no-build` и `prod restart nginx`.
+
+## Каталог React
+
+После запуска окружения разработки и загрузки каталога [витрина React](http://localhost:5173/) доступна на порту FRONTEND_HOST_PORT (по умолчанию 5173). Сервис frontend запускает Vite на Node.js 24. Прокси передаёт /api и /media в Django с исходным Host. HTML-витрина доступна на порту WEB_PORT, по умолчанию 8000.
+
+[Swagger UI](http://localhost:8000/api/docs/) · [OpenAPI](http://localhost:8000/api/schema/)
+
+В адресе каталога сохраняются категория, запрос, цены, наличие, скидки, сортировка и страница. Поиск и диапазон цен отправляются вместе через 300 мс после последнего изменения. При пустой выдаче поле suggestion содержит похожее название или null. Поле category_total содержит сумму цен по всем страницам выбранной категории с учётом фильтров.
+
+Проверки из корня проекта с запущенным Django на порту 8000 и локальным Node.js 24
+
+```bash
+docker compose exec web python manage.py spectacular --validate --fail-on-warn --file /tmp/schema.yaml
+cd frontend
+npm ci
+npm run api:types
+npm run typecheck
+npm run lint
+npm test
+npm run build
+```
+
+Сгенерированные типы хранятся в frontend/src/api/schema.d.ts. Тесты Vitest используют MSW и не требуют запущенного сервера.

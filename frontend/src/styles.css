@@ -230,3 +230,45 @@ button:disabled {
   padding: 0;
   list-style: none;
 }
+
+.layout, .header {
+  box-sizing: border-box;
+}
+
+.layout {
+  max-width: 1540px;
+  margin-inline: auto;
+}
+
+main, .filters label, .filters input {
+  min-width: 0;
+}
+
+.filters input[type="number"] {
+  width: 7rem;
+}
+
+.filters label:has(input[type="search"]) {
+  flex: 1 1 14rem;
+}
+
+.card:focus-within, .card:hover {
+  border-color: var(--accent);
+}
+
+@media (max-width: 540px) {
+  .layout {
+    padding: 14px;
+    gap: 16px;
+  }
+
+  .filters label:has(input[type="search"]) {
+    flex-basis: 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .skeleton {
+    animation: none;
+  }
+}
