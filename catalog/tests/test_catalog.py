@@ -139,3 +139,16 @@ class CatalogApiTests(CatalogTestCase):
         self.api.force_authenticate(self.user)
         self.assertEqual(self.api.post(url, {"rating": 4, "text": "ok"}).status_code, 201)
         self.assertEqual(self.api.post(url, {"rating": 4, "text": "ещё"}).status_code, 400)
+
+
+class CatalogPaginationTests(CatalogTestCase):
+    def test_suggest(self):
+        page = self.client.get("/api/catalog/products/", {"q": "ноутбк"}).json()
+        self.assertEqual(page["results"], [])
+        self.assertEqual(page["suggestion"], self.laptop.name)
+        self.assertEqual(page["count"], 0)
+
+    def test_total_for_parent(self):
+        page = self.client.get("/api/catalog/products/", {"category": "electronics"}).json()
+        self.assertEqual(page["category_total"], "50000.00")
+        self.assertIsNone(page["suggestion"])

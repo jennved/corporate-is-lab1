@@ -1,4 +1,4 @@
-# Corporate IS — лабораторные работы №1–7
+# Corporate IS — лабораторные работы №1–10
 
 Учебный интернет-магазин со справочником сотрудников на Django 6.1 и PostgreSQL 16. В Django Admin можно искать сотрудников по ФИО и должности, фильтровать по дате приёма.
 
@@ -11,6 +11,9 @@
 5. [Лабораторная №5 — каталог интернет-магазина](https://github.com/jennved/corporate-is-lab1/tree/lab-5). Поиск PostgreSQL, фильтры, регистрация, отзывы и REST API.
 6. [Лабораторная №6 — корзина, заказы и JWT](https://github.com/jennved/corporate-is-lab1/tree/lab-6). [Оформление и панель менеджера](https://github.com/jennved/corporate-is-lab1/pull/7).
 7. [Лабораторная №7 — HTTPS, Git Flow и резервное копирование](https://github.com/jennved/corporate-is-lab1/tree/lab-7). [Журнал изменений](CHANGELOG.md).
+8. [Лабораторная №8 — каталог на React и TypeScript](https://github.com/jennved/corporate-is-lab1/tree/lab-8). [Ревью ProductList](REVIEW.md).
+9. [Лабораторная №9 — авторизация, корзина и заказы на React](https://github.com/jennved/corporate-is-lab1/tree/lab-9). [Ревью обновления корзины](REVIEW.md).
+10. [Лабораторная №10 — публикация React через nginx и откат версий](https://github.com/jennved/corporate-is-lab1/tree/lab-10). [Ревью конфигурации](REVIEW.md).
 
 ## Запуск в Docker
 
@@ -31,7 +34,7 @@ docker compose exec web python manage.py migrate
 docker compose exec web python manage.py setup_groups
 docker compose exec web python manage.py seed_catalog --images
 docker compose exec web python manage.py createsuperuser
-docker compose exec web python manage.py test
+docker compose exec web python manage.py test --settings=config.settings.test
 ```
 
 [Витрина](http://localhost:8000/) · [Панель администратора](http://localhost:8000/admin/) · [REST API](http://localhost:8000/api/) · [Сотрудники](http://localhost:8000/api/employees/)
@@ -178,7 +181,7 @@ with open(".env.prod", "x") as file:
 PY
 openssl req -x509 -nodes -newkey rsa:2048 -days 365 -keyout nginx/certs/localhost.key -out nginx/certs/localhost.crt -subj "/CN=localhost" -addext "subjectAltName=DNS:localhost,IP:127.0.0.1"
 prod() { docker compose -f docker-compose.prod.yml --env-file .env.prod "$@"; }
-prod up -d --build
+prod up -d --build --wait
 prod exec web python manage.py check --deploy
 prod exec web python manage.py seed_catalog --images
 prod exec web python manage.py setup_groups
@@ -231,3 +234,87 @@ docker compose exec web python manage.py changepassword demo_manager
 ```
 
 При обновлении стенда с 1.0.1 в .env.prod добавляются SHOP_URL=https://localhost и REDIS_URL=redis://redis:6379/0. Для сборки версии 1.1.0 используется APP_VERSION=1.1.0. Миграция добавляет таблицу подписок и совместима с кодом 1.0.1. Для отката и возврата меняется APP_VERSION, затем выполняются `prod up -d --no-build` и `prod restart nginx`.
+
+## Каталог React
+
+После запуска окружения разработки и загрузки каталога [витрина React](http://localhost:5173/) доступна на порту FRONTEND_HOST_PORT (по умолчанию 5173). Сервис frontend запускает Vite на Node.js 24. Прокси передаёт /api и /media в Django с исходным Host. HTML-витрина доступна на порту WEB_PORT, по умолчанию 8000.
+
+[Swagger UI](http://localhost:8000/api/docs/) · [OpenAPI](http://localhost:8000/api/schema/)
+
+В адресе каталога сохраняются категория, запрос, цены, наличие, скидки, сортировка и страница. Поиск и диапазон цен отправляются вместе через 300 мс после последнего изменения. При пустой выдаче поле suggestion содержит похожее название или null. Поле category_total содержит сумму цен по всем страницам выбранной категории с учётом фильтров.
+
+Проверки из корня проекта с запущенным Django на порту 8000 и локальным Node.js 24
+
+```bash
+docker compose exec web python manage.py spectacular --validate --fail-on-warn --file /tmp/schema.yaml
+cd frontend
+npm ci
+npm run api:types
+npm run typecheck
+npm run lint
+npm test
+npm run build
+```
+
+Сгенерированные типы хранятся в frontend/src/api/schema.d.ts. Тесты Vitest используют MSW и не требуют запущенного сервера.
+
+## Авторизация и заказы в React
+
+Маршруты /login и /register открывают формы входа и регистрации. Гостевая корзина /cart хранится в браузере. При входе /api/cart/merge/ учитывает текущие остатки, а интерфейс отображает изменения цен. Оформление доступно на /checkout, история заказов — на /orders. Для /manager/orders требуется право orders.change_order, для просмотра всех заказов — orders.view_order. Отмена менеджером требует комментария.
+
+### Сессия
+
+На HTTP по умолчанию используется учебный режим с JWT в localStorage. При внедрении скрипта в страницу оба токена можно прочитать. На HTTPS или при VITE_COOKIE_AUTH=true включается режим с короткоживущим access в памяти и refresh в cookie с атрибутами HttpOnly, Secure, SameSite=Strict и Path=/api/auth/. Для локальной проверки Secure используется localhost в Chromium. После изменения настройки в .env сервис frontend пересоздаётся командой `docker compose up -d --force-recreate frontend`.
+
+HttpOnly препятствует чтению refresh из JavaScript. Скрипт на самой странице всё ещё может делать запросы. Браузер отправляет cookie автоматически, поэтому вход, обновление и выход проверяют CSRF-токен из заголовка X-CSRFToken. Его выдаёт GET /api/auth/csrf/. После выхода cookie удаляется. Уже выданные access действуют до своего срока истечения.
+
+### Сквозная проверка
+
+Playwright создаёт и подтверждает заказы. Для отдельной учебной базы после миграций, seed_catalog и setup_groups одноразовое создание двух пользователей выполняется из корня проекта в Bash. Пароль задаётся локально и передаётся тестам через окружение.
+
+```bash
+read -rs -p "Пароль тестовых пользователей: " E2E_PASSWORD
+export E2E_PASSWORD
+docker compose exec -T -e E2E_PASSWORD="$E2E_PASSWORD" web python manage.py shell -c '
+import os
+from django.contrib.auth.models import Group
+from django.db import transaction
+from accounts.models import User
+with transaction.atomic():
+    for role in ("buyer", "manager"):
+        user = User.objects.create_user("lab9" + role, email=role + "@example.com", password=os.environ["E2E_PASSWORD"])
+        if role == "manager":
+            user.groups.add(Group.objects.get(name="Менеджеры магазина"))
+'
+cd frontend
+npm ci
+npx playwright install chromium
+npm test
+npm run e2e
+unset E2E_PASSWORD
+```
+
+Переменные E2E_BUYER и E2E_MANAGER задают другие логины, E2E_BASE_URL задаёт адрес витрины. По умолчанию используется http://localhost:5173. Для установленного Chromium предусмотрена переменная CHROMIUM_PATH.
+
+## Сборка и выпуск витрины
+
+С версии 1.2.0 стенд использует два образа с одинаковым тегом APP_VERSION — shop-web и shop-nginx. Для нового клона команды раздела «Локальный стенд HTTPS» выполняются на выбранном теге. При обновлении существующего стенда APP_VERSION в .env.prod должна совпадать с версией исходного кода. Команда `prod up -d --build --wait` ожидает готовности nginx, который проверяет /healthz/ по HTTPS с локальным сертификатом. Сквозная проверка из frontend выполняется после готовности стенда командой `E2E_BASE_URL=https://localhost npm run e2e` с тестовыми пользователями базы стенда.
+
+Переменная SUPPORT_PHONE в .env.prod задаёт телефон в подвале. При пересоздании nginx скрипт запуска формирует /config.js из цифр, пробелов, круглых скобок, дефиса и знака плюс. Файл отдаётся с no-store. Изменение номера не требует пересборки. В браузер передаются только публичные настройки.
+
+Для анализа сборки в каталоге frontend выполняется `ANALYZE=1 npm run build`. Отчёты stats.html и stats.json остаются вне dist. Вход и оформление загружаются при наведении или фокусе на соответствующей ссылке. В формах используется Zod с jitless, политика CSP запрещает выполнение строк JavaScript.
+
+### Откат на шаблоны Django и возврат
+
+Команды выполняются из корня проекта при наличии ранее собранных образов. Функция prod определена в разделе запуска стенда.
+
+```bash
+git switch --detach v1.1.0
+APP_VERSION=1.1.0 prod up -d --no-build --wait
+curl --cacert nginx/certs/localhost.crt https://localhost/healthz/
+git switch --detach v1.2.0
+APP_VERSION=1.2.0 prod up -d --no-build --wait
+curl --cacert nginx/certs/localhost.crt https://localhost/healthz/
+```
+
+В 1.1.0 используется nginx:1.29-alpine с конфигурацией из рабочего дерева. Compose версии 1.2.0 при подстановке старого номера потребует отсутствующий образ shop-nginx:1.1.0. Поэтому версия Compose и конфигурация nginx переключаются вместе с кодом. Данные в томах сохраняются.
