@@ -1,4 +1,4 @@
-import { createBrowserRouter } from 'react-router'
+import type { RouteObject } from 'react-router'
 import { categoriesQuery, productQuery, productsQuery } from './api/queries'
 import { parseCatalogParams } from './lib/catalogParams'
 import { queryClient } from './queryClient'
@@ -8,7 +8,7 @@ import ProductPage from './routes/ProductPage'
 import RootLayout from './routes/RootLayout'
 import RouteError from './routes/RouteError'
 
-export const router = createBrowserRouter([
+export const routes: RouteObject[] = [
   {
     path: '/',
     Component: RootLayout,
@@ -40,4 +40,4 @@ export const router = createBrowserRouter([
       { path: '*', Component: NotFoundPage },
     ],
   },
-])
+]
