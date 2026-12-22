@@ -17,8 +17,10 @@ class DirectoryTests(APITestCase):
         self.assertEqual(update.data["name"], "Сбыт")
 
         data = {
-            "full_name": "Иванова Анна", "position": "Менеджер",
-            "hired_at": "2026-09-15", "department": pk,
+            "full_name": "Иванова Анна",
+            "position": "Менеджер",
+            "hired_at": "2026-09-15",
+            "department": pk,
         }
         created = self.client.post(employees, data, format="json")
         self.assertEqual(created.status_code, 201)
@@ -38,8 +40,10 @@ class DirectoryTests(APITestCase):
         department = Department.objects.create(name="Финансы")
         for index in range(3):
             Employee.objects.create(
-                full_name=f"Сотрудник {index}", position="Аналитик",
-                hired_at="2026-09-01", department=department if index else None,
+                full_name=f"Сотрудник {index}",
+                position="Аналитик",
+                hired_at="2026-09-01",
+                department=department if index else None,
             )
         with self.assertNumQueries(1):
             response = self.client.get("/api/employees/", HTTP_ACCEPT="application/json")
