@@ -1,4 +1,4 @@
-# Corporate IS — лабораторные №1 и №2
+# Corporate IS — лабораторные работы №1–3
 
 Учебный справочник сотрудников на Django 5.2 и PostgreSQL 16. В Django Admin можно искать сотрудников по ФИО и должности, фильтровать по дате приёма.
 
@@ -6,6 +6,7 @@
 
 1. [Лабораторная №1 — Django, PostgreSQL и Docker Compose](https://github.com/jennved/corporate-is-lab1/tree/lab-1). Справочник сотрудников и панель администратора.
 2. [Лабораторная №2 — Git и REST API](https://github.com/jennved/corporate-is-lab1/tree/lab-2). Отделы, связи между моделями и Django REST Framework. [Pull Request и саморевью](https://github.com/jennved/corporate-is-lab1/pull/1).
+3. [Лабораторная №3 — настройки Django, пользователи и оптимизация SQL](https://github.com/jennved/corporate-is-lab1/tree/lab-3). [Настройки](https://github.com/jennved/corporate-is-lab1/pull/2) · [Пользователи](https://github.com/jennved/corporate-is-lab1/pull/3) · [Логирование и SQL](https://github.com/jennved/corporate-is-lab1/pull/4).
 
 ## Первый запуск
 
@@ -81,3 +82,16 @@ curl -i -X DELETE "$api/employees/$id/"
 В исходной базе журнал Django Admin уже ссылался на auth_user. После смены AUTH_USER_MODEL начальная миграция admin стала зависеть от accounts.0001_initial, хотя сама уже была применена. Django обнаружил нарушение порядка миграций и остановился с InconsistentMigrationHistory.
 
 Для новой схемы создана отдельная база PostgreSQL. В ней миграции с самого начала используют accounts_user. Отделы и сотрудники перенесены через dumpdata и loaddata с сохранением идентификаторов. Учётные записи созданы заново и связаны с сотрудниками через OneToOneField.
+
+### Логирование и SQL
+
+Журнал employees выводится в консоль. При LOG_LEVEL=INFO регистрируются создание и удаление сотрудника, при WARNING из этих событий остаётся только удаление. В dev подключены Django Debug Toolbar и журнал SQL с уровнем SQL_LOG_LEVEL (по умолчанию DEBUG).
+
+Число запросов измерено через CaptureQueriesContext для анонимного GET /api/employees/ на 13 сотрудниках из двух отделов.
+
+| Ответ | До оптимизации | После select_related |
+| --- | ---: | ---: |
+| JSON | 14 | 1 |
+| HTML с формой DRF | 15 | 2 |
+
+Поле department_name вызывало 13 однотипных запросов к отделам. Один и тот же отдел загружался 7 раз, второй — 6 раз. После select_related("department") данные сотрудников и названия отделов приходят одним запросом с LEFT OUTER JOIN. В HTML остаётся отдельный запрос для списка отделов в форме.

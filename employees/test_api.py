@@ -1,5 +1,7 @@
 from rest_framework.test import APITestCase
 
+from .models import Department, Employee
+
 
 class DirectoryTests(APITestCase):
     def test_department_and_employee_lifecycle(self):
@@ -31,3 +33,17 @@ class DirectoryTests(APITestCase):
         self.assertEqual(self.client.post(employees, data, format="json").status_code, 400)
         self.assertEqual(self.client.delete(employee).status_code, 204)
         self.assertEqual(self.client.get(employee).status_code, 404)
+
+    def test_list_loads_department_names_in_one_query(self):
+        department = Department.objects.create(name="Финансы")
+        for index in range(3):
+            Employee.objects.create(
+                full_name=f"Сотрудник {index}", position="Аналитик",
+                hired_at="2026-09-01", department=department if index else None,
+            )
+        with self.assertNumQueries(1):
+            response = self.client.get("/api/employees/", HTTP_ACCEPT="application/json")
+        self.assertEqual(
+            [row["department_name"] for row in response.data],
+            [None, "Финансы", "Финансы"],
+        )
