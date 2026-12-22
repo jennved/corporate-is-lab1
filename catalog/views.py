@@ -6,8 +6,9 @@ from django.views.generic import DetailView, ListView
 
 from .context_processors import categories
 from .filters import ProductFilter
-from .forms import ReviewForm
+from .forms import ReviewForm, SubscriptionForm
 from .models import Product, Review
+from .services import subscribe
 
 
 class ProductListView(ListView):
@@ -69,4 +70,18 @@ class ReviewCreateView(LoginRequiredMixin, View):
                 messages.error(request, "Вы уже оставили отзыв на этот товар.")
         else:
             messages.error(request, "Отзыв не сохранён: проверьте оценку и текст.")
+        return redirect(product)
+
+
+class SubscribeView(View):
+    def post(self, request, slug):
+        product = get_object_or_404(Product.objects.active(), slug=slug)
+        email = request.user.email if request.user.is_authenticated else ""
+        form = SubscriptionForm({"email": email or request.POST.get("email")})
+        if not form.is_valid():
+            messages.error(request, "Введите корректный email.")
+        elif subscribe(product, form.cleaned_data["email"]):
+            messages.success(request, "Сообщим о поступлении по электронной почте.")
+        else:
+            messages.info(request, "Подписка на этот товар недоступна.")
         return redirect(product)

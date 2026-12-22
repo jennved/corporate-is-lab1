@@ -163,3 +163,4 @@ MAILERS = {
     },
 }
 DEFAULT_FROM_EMAIL = env("DEFAULT_FROM_EMAIL", default="Магазин <shop@example.com>")
+SHOP_URL = env("SHOP_URL", default="http://localhost:8000")

@@ -8,7 +8,7 @@ from django.contrib.postgres.search import (
     TrigramWordSimilarity,
 )
 from django.core.validators import MaxValueValidator, MinValueValidator
-from django.db import models
+from django.db import models, transaction
 from django.db.models import Avg, Count, F, Q
 from django.urls import reverse
 
@@ -127,6 +127,21 @@ class Product(models.Model):
     def __str__(self):
         return self.name
 
+    @transaction.atomic
+    def save(self, **kwargs):
+        from .services import notify_subscribers
+
+        fields = kwargs.get("update_fields")
+        restocked = (
+            not self._state.adding
+            and (fields is None or "stock" in fields)
+            and self.stock > 0
+            and Product.objects.select_for_update().filter(pk=self.pk, stock=0).exists()
+        )
+        super().save(**kwargs)
+        if restocked:
+            transaction.on_commit(lambda pk=self.pk: notify_subscribers(pk), robust=True)
+
     def get_absolute_url(self):
         return reverse("catalog:product_detail", args=[self.slug])
 
@@ -171,3 +186,21 @@ class Review(models.Model):
 
     def __str__(self):
         return f"{self.product}: {self.rating}★ от {self.author}"
+
+
+class StockSubscription(models.Model):
+    product = models.ForeignKey(Product, related_name="subscriptions", on_delete=models.CASCADE)
+    email = models.EmailField()
+    sent_at = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(
+                fields=["product", "email"],
+                condition=Q(sent_at__isnull=True),
+                name="unique_pending_subscription",
+            )
+        ]
+
+    def __str__(self):
+        return f"{self.product} — {self.email}"
