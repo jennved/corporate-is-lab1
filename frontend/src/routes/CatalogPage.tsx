@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query'
-import { useSearchParams } from 'react-router'
+import { Link, useSearchParams } from 'react-router'
 import { productsQuery } from '../api/queries'
 import Filters from '../components/Filters'
 import Pagination from '../components/Pagination'
@@ -27,7 +27,7 @@ export default function CatalogPage() {
           </button>
         </div>
       ) : data.results.length === 0 ? (
-        <p className="muted">Ничего не найдено. Измените условия поиска.</p>
+        <p className="muted">Ничего не найдено. {data.suggestion ? <>Возможно, вы искали <Link to={'/?q=' + encodeURIComponent(data.suggestion)}>{data.suggestion}</Link>?</> : 'Измените условия поиска.'}</p>
       ) : (
         <>
           <p className="muted">Найдено: {data.count}</p>

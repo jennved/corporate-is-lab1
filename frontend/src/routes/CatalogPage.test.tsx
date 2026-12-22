@@ -44,3 +44,11 @@ test('при ошибке сервера показывает сообщение
   expect(await screen.findByRole('alert')).toHaveTextContent('Сервис недоступен')
   expect(screen.getByRole('button', { name: 'Повторить' })).toBeInTheDocument()
 })
+
+test('подсказка ведёт на исправленный запрос', async () => {
+  server.use(http.get('*/api/catalog/products/', () =>
+    HttpResponse.json({ count: 0, results: [], suggestion: 'Канбан' })))
+  renderRoute(<CatalogPage />, '/?q=канбн')
+  await userEvent.click(await screen.findByText('Канбан'))
+  expect(screen.getByTestId('location')).toHaveTextContent('/?q=' + encodeURIComponent('Канбан'))
+})

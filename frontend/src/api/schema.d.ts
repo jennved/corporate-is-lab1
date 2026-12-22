@@ -539,6 +539,9 @@ export interface components {
              */
             previous?: string | null;
             results: components["schemas"]["Product"][];
+            suggestion?: string | null;
+            /** Format: decimal */
+            category_total?: string;
         };
         PatchedDepartmentRequest: {
             /** Название */
