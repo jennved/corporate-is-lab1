@@ -12,3 +12,5 @@ media
 staticfiles
 .coverage
 htmlcov/
+nginx/certs/
+backups/

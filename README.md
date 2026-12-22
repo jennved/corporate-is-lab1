@@ -1,4 +1,4 @@
-# Corporate IS — лабораторные работы №1–6
+# Corporate IS — лабораторные работы №1–7
 
 Учебный интернет-магазин со справочником сотрудников на Django 6.1 и PostgreSQL 16. В Django Admin можно искать сотрудников по ФИО и должности, фильтровать по дате приёма.
 
@@ -10,6 +10,7 @@
 4. [Лабораторная №4 — Docker и Git Flow](https://github.com/jennved/corporate-is-lab1/tree/lab-4). Контейнеры Django и PostgreSQL, Ruff и pre-commit.
 5. [Лабораторная №5 — каталог интернет-магазина](https://github.com/jennved/corporate-is-lab1/tree/lab-5). Поиск PostgreSQL, фильтры, регистрация, отзывы и REST API.
 6. [Лабораторная №6 — корзина, заказы и JWT](https://github.com/jennved/corporate-is-lab1/tree/lab-6). [Оформление и панель менеджера](https://github.com/jennved/corporate-is-lab1/pull/7).
+7. [Лабораторная №7 — HTTPS, Git Flow и резервное копирование](https://github.com/jennved/corporate-is-lab1/tree/lab-7). [Журнал изменений](CHANGELOG.md).
 
 ## Запуск в Docker
 
@@ -157,3 +158,45 @@ docker compose exec web coverage report
 ```
 
 В контейнере прошли 37 тестов. Покрытие строк кода — **88%**. Дополнительные проверки охватывают недоступность почты после оформления, ограничение количества товара при PATCH и запрет отмены чужого заказа.
+
+## Локальный стенд HTTPS
+
+Окружение разработки использует [.env.example](.env.example), стенд — [.env.prod.example](.env.prod.example). APP_VERSION соответствует версии кода и тегу образа shop-web. SECRET_KEY подписывает данные Django, POSTGRES_DB, POSTGRES_USER и POSTGRES_PASSWORD задают отдельную базу, ALLOWED_HOSTS и CSRF_TRUSTED_ORIGINS ограничивают хосты и источники запросов. GUNICORN_WORKERS задаёт число процессов, LOG_LEVEL — уровень логирования.
+
+Первый запуск из корня проекта в Bash с OpenSSL и Python 3
+
+```bash
+umask 077
+mkdir -p nginx/certs backups
+python3 - <<'PY'
+import secrets
+from pathlib import Path
+template = Path(".env.prod.example").read_text()
+with open(".env.prod", "x") as file:
+    file.write(template.replace("change-me-50-random-characters", secrets.token_urlsafe(55))
+                       .replace("change-me", secrets.token_hex(24)))
+PY
+openssl req -x509 -nodes -newkey rsa:2048 -days 365 -keyout nginx/certs/localhost.key -out nginx/certs/localhost.crt -subj "/CN=localhost" -addext "subjectAltName=DNS:localhost,IP:127.0.0.1"
+prod() { docker compose -f docker-compose.prod.yml --env-file .env.prod "$@"; }
+prod up -d --build
+prod exec web python manage.py check --deploy
+prod exec web python manage.py seed_catalog --images
+prod exec web python manage.py setup_groups
+prod exec web python manage.py createsuperuser
+curl --cacert nginx/certs/localhost.crt https://localhost/healthz/
+```
+
+[Магазин](https://localhost/) использует самоподписанный сертификат. [Mailpit стенда](http://127.0.0.1:8026/) принимает письма с заказами. PostgreSQL доступен только в сети Compose.
+
+### Резервная копия
+
+```bash
+prod exec -T db pg_dump -U shop -Fc -f /tmp/shop.dump shop
+prod cp db:/tmp/shop.dump backups/shop.dump
+prod cp backups/shop.dump db:/tmp/restore.dump
+prod exec -T db createdb -U shop shop_restore
+prod exec -T db pg_restore -U shop --exit-on-error -d shop_restore /tmp/restore.dump
+prod exec -T db psql -U shop -d shop_restore -c 'SELECT count(*) FROM orders_order'
+```
+
+Восстановление выполняется в пустую базу shop_restore. Для отката между совместимыми версиями 1.0.1 и 1.0.0 при наличии обоих образов значение APP_VERSION в .env.prod меняется на целевую версию. Команда `prod up -d --no-build` переключает образ, `prod restart nginx` обновляет адрес приложения. Команда `prod down` останавливает стенд с сохранением томов.
