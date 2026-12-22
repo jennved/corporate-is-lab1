@@ -5,7 +5,6 @@ from rest_framework import viewsets
 from .models import Department, Employee
 from .serializers import DepartmentSerializer, EmployeeSerializer
 
-
 logger = logging.getLogger(__name__)
 
 
