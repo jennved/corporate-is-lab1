@@ -3,7 +3,7 @@ import { Link, useSearchParams } from 'react-router'
 import { productsQuery } from '../api/queries'
 import Filters from '../components/Filters'
 import Pagination from '../components/Pagination'
-import ProductCard from '../components/ProductCard'
+import ProductList from '../components/ProductList'
 import ProductGridSkeleton from '../components/ProductGridSkeleton'
 import { parseCatalogParams } from '../lib/catalogParams'
 
@@ -31,11 +31,7 @@ export default function CatalogPage() {
       ) : (
         <>
           <p className="muted">Найдено: {data.count}</p>
-          <div className={isPlaceholderData ? 'grid stale' : 'grid'}>
-            {data.results.map((product) => (
-              <ProductCard key={product.id} product={product} />
-            ))}
-          </div>
+          <ProductList page={data} stale={isPlaceholderData} />
           <Pagination count={data.count} />
         </>
       )}

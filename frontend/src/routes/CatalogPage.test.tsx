@@ -1,3 +1,4 @@
+import { makePage, makeProduct } from '../test/fixtures'
 import { screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { http, HttpResponse } from 'msw'
@@ -70,4 +71,12 @@ test('поиск и обе цены формируют один запрос ч�
   await new Promise(resolve => setTimeout(resolve, 70))
   expect(calls).toHaveLength(1)
   expect(Object.fromEntries(calls[0])).toEqual({ q: 'код', price_min: '100', price_max: '900' })
+})
+
+test('сумма категории приходит с сервера для всех страниц', async () => {
+  server.use(http.get('*/api/catalog/products/', () =>
+    HttpResponse.json({ ...makePage([makeProduct()]), count: 21, category_total: '24000.50' })))
+  renderRoute(<CatalogPage />, '/?category=books')
+  expect(await screen.findByText(/Стоимость всех/)).toHaveTextContent('24 000,5 ₽')
+  expect(screen.getByText('Книга «Чистый код»')).toHaveAttribute('href', '/products/bk-001')
 })
