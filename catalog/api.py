@@ -12,12 +12,14 @@ from .serializers import CategorySerializer, ProductSerializer, ReviewSerializer
 class CategoryViewSet(viewsets.ReadOnlyModelViewSet):
     queryset = Category.objects.select_related("parent")
     serializer_class = CategorySerializer
+    permission_classes = [permissions.AllowAny]
     lookup_field = "slug"
     pagination_class = None
 
 
 class ProductViewSet(viewsets.ReadOnlyModelViewSet):
     serializer_class = ProductSerializer
+    permission_classes = [permissions.AllowAny]
     lookup_field = "slug"
     filter_backends = [DjangoFilterBackend]
     filterset_class = ProductFilter

@@ -1,9 +1,13 @@
+from django.contrib.auth import get_user_model
 from rest_framework.test import APITestCase
 
 from .models import Department, Employee
 
 
 class DirectoryTests(APITestCase):
+    def setUp(self):
+        self.client.force_authenticate(get_user_model().objects.create_superuser("directory_admin"))
+
     def test_department_and_employee_lifecycle(self):
         departments = "/api/departments/"
         employees = "/api/employees/"
