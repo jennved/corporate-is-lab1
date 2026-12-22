@@ -1,6 +1,7 @@
 from django.contrib import admin
 from django.utils.html import format_html
 
+from .cache import invalidate
 from .models import Category, Product, Review
 
 
@@ -42,7 +43,9 @@ class ReviewAdmin(admin.ModelAdmin):
     @admin.action(description="Опубликовать выбранные отзывы")
     def publish(self, request, queryset):
         queryset.update(is_published=True)
+        invalidate()
 
     @admin.action(description="Скрыть выбранные отзывы")
     def hide(self, request, queryset):
         queryset.update(is_published=False)
+        invalidate()
