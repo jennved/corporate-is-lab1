@@ -8,7 +8,7 @@ export default function RouteError() {
   let message = 'Попробуйте обновить страницу.'
   if (error instanceof ApiError && error.status === 404) {
     title = 'Не найдено'
-    message = 'Такого товара нет или он снят с продажи.'
+    message = 'Запрошенная страница недоступна.'
   } else if (error instanceof ApiError) {
     message = error.message
   } else if (isRouteErrorResponse(error) && error.status === 403) {

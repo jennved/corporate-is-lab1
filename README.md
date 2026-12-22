@@ -1,4 +1,4 @@
-# Corporate IS — лабораторные работы №1–8
+# Corporate IS — лабораторные работы №1–9
 
 Учебный интернет-магазин со справочником сотрудников на Django 6.1 и PostgreSQL 16. В Django Admin можно искать сотрудников по ФИО и должности, фильтровать по дате приёма.
 
@@ -12,6 +12,7 @@
 6. [Лабораторная №6 — корзина, заказы и JWT](https://github.com/jennved/corporate-is-lab1/tree/lab-6). [Оформление и панель менеджера](https://github.com/jennved/corporate-is-lab1/pull/7).
 7. [Лабораторная №7 — HTTPS, Git Flow и резервное копирование](https://github.com/jennved/corporate-is-lab1/tree/lab-7). [Журнал изменений](CHANGELOG.md).
 8. [Лабораторная №8 — каталог на React и TypeScript](https://github.com/jennved/corporate-is-lab1/tree/lab-8). [Ревью ProductList](REVIEW.md).
+9. [Лабораторная №9 — авторизация, корзина и заказы на React](https://github.com/jennved/corporate-is-lab1/tree/lab-9). [Ревью обновления корзины](REVIEW.md).
 
 ## Запуск в Docker
 
@@ -255,3 +256,41 @@ npm run build
 ```
 
 Сгенерированные типы хранятся в frontend/src/api/schema.d.ts. Тесты Vitest используют MSW и не требуют запущенного сервера.
+
+## Авторизация и заказы в React
+
+Маршруты /login и /register открывают формы входа и регистрации. Гостевая корзина /cart хранится в браузере. При входе /api/cart/merge/ учитывает текущие остатки, а интерфейс отображает изменения цен. Оформление доступно на /checkout, история заказов — на /orders. Для /manager/orders требуется право orders.change_order, для просмотра всех заказов — orders.view_order. Отмена менеджером требует комментария.
+
+### Сессия
+
+На HTTP по умолчанию используется учебный режим с JWT в localStorage. При внедрении скрипта в страницу оба токена можно прочитать. На HTTPS или при VITE_COOKIE_AUTH=true включается режим с короткоживущим access в памяти и refresh в cookie с атрибутами HttpOnly, Secure, SameSite=Strict и Path=/api/auth/. Для локальной проверки Secure используется localhost в Chromium. После изменения настройки в .env сервис frontend пересоздаётся командой `docker compose up -d --force-recreate frontend`.
+
+HttpOnly препятствует чтению refresh из JavaScript. Скрипт на самой странице всё ещё может делать запросы. Браузер отправляет cookie автоматически, поэтому вход, обновление и выход проверяют CSRF-токен из заголовка X-CSRFToken. Его выдаёт GET /api/auth/csrf/. После выхода cookie удаляется. Уже выданные access действуют до своего срока истечения.
+
+### Сквозная проверка
+
+Playwright создаёт и подтверждает заказы. Для отдельной учебной базы после миграций, seed_catalog и setup_groups одноразовое создание двух пользователей выполняется из корня проекта в Bash. Пароль задаётся локально и передаётся тестам через окружение.
+
+```bash
+read -rs -p "Пароль тестовых пользователей: " E2E_PASSWORD
+export E2E_PASSWORD
+docker compose exec -T -e E2E_PASSWORD="$E2E_PASSWORD" web python manage.py shell -c '
+import os
+from django.contrib.auth.models import Group
+from django.db import transaction
+from accounts.models import User
+with transaction.atomic():
+    for role in ("buyer", "manager"):
+        user = User.objects.create_user("lab9" + role, email=role + "@example.com", password=os.environ["E2E_PASSWORD"])
+        if role == "manager":
+            user.groups.add(Group.objects.get(name="Менеджеры магазина"))
+'
+cd frontend
+npm ci
+npx playwright install chromium
+npm test
+npm run e2e
+unset E2E_PASSWORD
+```
+
+Переменные E2E_BUYER и E2E_MANAGER задают другие логины, E2E_BASE_URL задаёт адрес витрины. По умолчанию используется http://localhost:5173. Для установленного Chromium предусмотрена переменная CHROMIUM_PATH.

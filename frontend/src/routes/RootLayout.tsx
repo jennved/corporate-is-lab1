@@ -32,8 +32,8 @@ export default function RootLayout() {
               <button
                 type="button"
                 className="secondary"
-                onClick={() => {
-                  logout()
+                onClick={async () => {
+                  await logout()
                   navigate('/')
                 }}
               >

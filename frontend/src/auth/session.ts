@@ -1,15 +1,17 @@
 import { queryOptions } from '@tanstack/react-query'
 import { data, redirect } from 'react-router'
-import { api, setSessionExpiredHandler, toApiError, type Me } from '../api/client'
+import { api, cookieApi, csrfHeaders, refreshAccessToken, setSessionExpiredHandler, toApiError, type Me } from '../api/client'
 import { guestCart } from '../cart/guestCart'
 import { queryClient } from '../queryClient'
-import { tokens } from './tokens'
+import { tokens, cookieMode } from './tokens'
 
 export const meQuery = () =>
   queryOptions({
     queryKey: ['me'],
     queryFn: async (): Promise<Me | null> => {
-      if (!tokens.access() && !tokens.refresh()) return null
+      if (!tokens.access() && !tokens.refresh()) {
+        if (!cookieMode || !(await refreshAccessToken())) return null
+      }
       const { data, error, response } = await api.GET('/api/auth/me/')
       if (response.status === 401) return null
       if (error) throw toApiError(response, error)
@@ -35,7 +37,9 @@ function resetUserData() {
 setSessionExpiredHandler(resetUserData)
 
 export async function login(username: string, password: string) {
-  const { data, error, response } = await api.POST('/api/auth/token/', {
+  const { data, error, response } = cookieMode
+    ? await cookieApi.POST('/api/auth/login/', { body: { username, password }, headers: await csrfHeaders() })
+    : await api.POST('/api/auth/token/', {
     body: { username, password },
   })
   // в схеме у /api/auth/token/ не описаны ответы с ошибкой, поэтому error имеет тип never:
@@ -54,7 +58,7 @@ export async function login(username: string, password: string) {
       body: { items: items.map((item) => ({ product: item.product_id, quantity: item.quantity })) },
     })
     if (!merged.data) {
-      tokens.clear()
+      await logout()
       throw toApiError(merged.response, merged.error)
     }
     const changes = merged.data.items.flatMap(item => {
@@ -74,7 +78,11 @@ export async function register(body: { username: string; email: string; password
   await login(body.username, body.password)
 }
 
-export function logout() {
+export async function logout() {
+  if (cookieMode) {
+    const { response, error } = await cookieApi.POST('/api/auth/logout/', { headers: await csrfHeaders() })
+    if (!response.ok) throw toApiError(response, error)
+  }
   tokens.clear()
   resetUserData()
 }

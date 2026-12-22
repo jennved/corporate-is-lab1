@@ -47,6 +47,7 @@ services:
     command: sh -c "npm ci && npm run dev -- --host 0.0.0.0"
     environment:
       VITE_PROXY_TARGET: http://web:8000
+      VITE_COOKIE_AUTH: ${VITE_COOKIE_AUTH:-false}
       VITE_USE_POLLING: ${VITE_USE_POLLING:-0}
     ports:
       - "${FRONTEND_HOST_PORT:-5173}:5173"

@@ -21,6 +21,7 @@ export default function OrderPage() {
     },
     onSuccess: (updated) => {
       queryClient.setQueryData(orderQuery(id).queryKey, updated)
+      void queryClient.invalidateQueries({ queryKey: ['products'] })
       void queryClient.invalidateQueries({ queryKey: ['orders', 'list'] })
     },
   })

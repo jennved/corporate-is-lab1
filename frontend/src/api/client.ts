@@ -1,5 +1,5 @@
 import createClient, { type Middleware } from 'openapi-fetch'
-import { tokens } from '../auth/tokens'
+import { cookieMode, tokens } from '../auth/tokens'
 import type { components, paths } from './schema'
 
 export type Category = components['schemas']['Category']
@@ -47,8 +47,15 @@ export function setSessionExpiredHandler(handler: () => void) {
 let refreshing: Promise<boolean> | null = null
 
 // Одно обновление на всех: несколько запросов с 401 ждут один и тот же Promise
-function refreshAccessToken(): Promise<boolean> {
+export function refreshAccessToken(): Promise<boolean> {
   refreshing ??= (async () => {
+    const previous = tokens.access()
+    if (cookieMode) {
+      const { data } = await cookieApi.POST('/api/auth/refresh/', { headers: await csrfHeaders() })
+      if (!data || previous !== tokens.access()) return false
+      tokens.save(data)
+      return true
+    }
     const refresh = tokens.refresh()
     if (!refresh) return false
     const response = await fetch(new URL('/api/auth/token/refresh/', window.location.origin), {
@@ -56,7 +63,7 @@ function refreshAccessToken(): Promise<boolean> {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ refresh }),
     })
-    if (!response.ok) return false
+    if (!response.ok || previous !== tokens.access()) return false
     tokens.save(await response.json())
     return true
   })().finally(() => {
@@ -81,12 +88,16 @@ const authMiddleware: Middleware = {
     if (response.status !== 401 || !original || request.url.includes('/api/auth/token/')) {
       return response
     }
-    if (!(await refreshAccessToken())) {
+    if (!original.headers.has('Authorization')) return response
+    const used = original.headers.get('Authorization')
+    if (used === `Bearer ${tokens.access()}` && !(await refreshAccessToken())) {
+      if (used !== `Bearer ${tokens.access()}`) return response
       tokens.clear()
       onSessionExpired()
       original.headers.delete('Authorization')
       return fetch(original) // открытые адреса (каталог) ответят и без токена
     }
+    if (!tokens.access()) return response
     original.headers.set('Authorization', `Bearer ${tokens.access()}`)
     return fetch(original)
   },
@@ -98,3 +109,14 @@ export const api = createClient<paths>({
   fetch: (request) => fetch(request),
 })
 api.use(authMiddleware)
+
+export const cookieApi = createClient<paths>({
+  baseUrl: window.location.origin,
+  fetch: request => fetch(request),
+})
+
+export async function csrfHeaders() {
+  const { data, response, error } = await cookieApi.GET('/api/auth/csrf/')
+  if (!data) throw toApiError(response, error)
+  return { 'X-CSRFToken': data.csrf }
+}
