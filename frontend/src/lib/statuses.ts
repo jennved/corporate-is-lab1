@@ -15,3 +15,8 @@ export const transitionLabels: Record<OrderStatus, string> = {
   delivered: 'Отметить доставленным',
   cancelled: 'Отменить',
 }
+
+export function primaryFirst(allowed: readonly OrderStatus[]): OrderStatus[] {
+  return [...allowed.filter(status => status !== 'cancelled'),
+    ...allowed.filter(status => status === 'cancelled')]
+}
