@@ -30,7 +30,7 @@ class OrderViewSet(
     filterset_fields = ["status"]
 
     def get_queryset(self):
-        if getattr(self, "swagger_fake_view", False):
+        if getattr(self, "swagger_fake_view", False):  # генерация схемы OpenAPI
             return Order.objects.none()
         queryset = Order.objects.prefetch_related("items", "history__changed_by").select_related(
             "promo_code"
@@ -50,18 +50,18 @@ class OrderViewSet(
             order = place_order(user=request.user, cart=cart, **checkout.validated_data)
         except OrderError as error:
             raise serializers.ValidationError({"detail": str(error)}) from error
-        return Response(OrderSerializer(order).data, status=status.HTTP_201_CREATED)
+        return Response(self.get_serializer(order).data, status=status.HTTP_201_CREATED)
 
-    @extend_schema(request=None, responses=OrderSerializer)
+    @extend_schema(request=None)
     @action(detail=True, methods=["post"])
     def cancel(self, request, pk=None):
         try:
             order = cancel_by_customer(self.get_object(), request.user)
         except OrderError as error:
             raise serializers.ValidationError({"detail": str(error)}) from error
-        return Response(OrderSerializer(order).data)
+        return Response(self.get_serializer(order).data)
 
-    @extend_schema(request=StatusChangeSerializer, responses=OrderSerializer)
+    @extend_schema(request=StatusChangeSerializer)
     @action(
         detail=True,
         methods=["post"],
@@ -80,7 +80,7 @@ class OrderViewSet(
             )
         except OrderError as error:
             raise serializers.ValidationError({"detail": str(error)}) from error
-        return Response(OrderSerializer(order).data)
+        return Response(self.get_serializer(order).data)
 
 
 router = SimpleRouter()
