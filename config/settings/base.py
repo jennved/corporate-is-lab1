@@ -110,7 +110,7 @@ LOGOUT_REDIRECT_URL = "catalog:product_list"
 SPECTACULAR_SETTINGS = {
     "ENUM_NAME_OVERRIDES": {"OrderStatusEnum": "orders.models.ORDER_STATUS_CHOICES"},
     "TITLE": "Магазин: REST API",
-    "VERSION": "1.2.0",
+    "VERSION": "1.2.1",
     "SERVE_INCLUDE_SCHEMA": False,
     "COMPONENT_SPLIT_REQUEST": True,
 }
