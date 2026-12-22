@@ -5,6 +5,7 @@ from django.db import transaction
 from django.db.models import F
 
 from cart.models import Cart
+from catalog.cache import invalidate
 from catalog.models import Product
 
 from .models import Order, OrderItem, OrderStatusLog, PromoCode
@@ -94,6 +95,7 @@ def place_order(
     )
     for item in items:
         Product.objects.filter(pk=item.product_id).update(stock=F("stock") - item.quantity)
+    invalidate()
     if promo:
         PromoCode.objects.filter(pk=promo.pk).update(used_count=F("used_count") + 1)
 
@@ -118,7 +120,9 @@ def change_status(order, new_status, *, by, comment=""):
         )
     if new_status == Order.Status.CANCELLED:
         for item in order.items.order_by("product_id"):
-            Product.objects.filter(pk=item.product_id).update(stock=F("stock") + item.quantity)
+            product = Product.objects.select_for_update().get(pk=item.product_id)
+            product.stock += item.quantity
+            product.save(update_fields=["stock"])
 
     old_status = order.status
     order.status = new_status
