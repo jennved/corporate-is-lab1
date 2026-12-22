@@ -12,6 +12,11 @@ x-app: &app
     EMAIL_PORT: 1025
 
 services:
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    command: ["redis-server", "--save", "", "--maxmemory", "64mb", "--maxmemory-policy", "allkeys-lru"]
+
   db:
     image: postgres:16
     restart: unless-stopped

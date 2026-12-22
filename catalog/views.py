@@ -4,6 +4,7 @@ from django.shortcuts import get_object_or_404, redirect
 from django.views import View
 from django.views.generic import DetailView, ListView
 
+from .cache import cached
 from .context_processors import categories
 from .filters import ProductFilter
 from .forms import ReviewForm, SubscriptionForm
@@ -39,6 +40,9 @@ class ProductListView(ListView):
 
 
 class ProductDetailView(DetailView):
+    def get_object(self, queryset=None):
+        return cached(f"product:{self.kwargs['slug']}", super().get_object)
+
     template_name = "catalog/product_detail.html"
     context_object_name = "product"
 

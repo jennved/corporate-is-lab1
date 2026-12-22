@@ -1,6 +1,7 @@
 from decimal import Decimal
 
 from django.contrib.auth import get_user_model
+from django.core.cache import cache
 from django.db import IntegrityError
 from django.test import TestCase
 from django.urls import reverse
@@ -57,6 +58,7 @@ class SearchAndFilterTests(CatalogTestCase):
         self.assertIn(self.laptop, Product.objects.similar_to("ноутбк"))
 
     def test_parent_category_includes_subcategories(self):
+        cache.clear()
         with self.assertNumQueries(4):
             response = self.client.get(reverse("catalog:product_list"), {"category": "electronics"})
         self.assertEqual(list(response.context["products"]), [self.laptop])
@@ -77,6 +79,7 @@ class SearchAndFilterTests(CatalogTestCase):
                 price=Decimal("1000"),
             )
         # COUNT для пагинации, 2 запроса меню категорий, сами товары
+        cache.clear()
         with self.assertNumQueries(4):
             self.client.get(reverse("catalog:product_list"))
 

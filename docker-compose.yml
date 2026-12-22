@@ -1,4 +1,11 @@
 services:
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "127.0.0.1:6379:6379"
+    restart: unless-stopped
+    command: ["redis-server", "--save", "", "--maxmemory", "64mb", "--maxmemory-policy", "allkeys-lru"]
+
   db:
     image: postgres:16
     restart: unless-stopped
@@ -24,6 +31,7 @@ services:
     environment:
       DATABASE_URL: postgres://${POSTGRES_USER}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB}
       EMAIL_HOST: mailpit
+      REDIS_URL: redis://redis:6379/0
       EMAIL_PORT: 1025
     ports:
       - "127.0.0.1:${WEB_PORT:-8000}:8000"

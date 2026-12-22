@@ -5,6 +5,7 @@ from django.db import transaction
 from django.db.models import F
 
 from cart.models import Cart
+from catalog.cache import invalidate
 from catalog.models import Product
 
 from .models import Order, OrderItem, OrderStatusLog, PromoCode
@@ -94,6 +95,7 @@ def place_order(
     )
     for item in items:
         Product.objects.filter(pk=item.product_id).update(stock=F("stock") - item.quantity)
+    invalidate()
     if promo:
         PromoCode.objects.filter(pk=promo.pk).update(used_count=F("used_count") + 1)
 
