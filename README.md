@@ -1,74 +1,81 @@
-# Corporate IS — лабораторные работы №1–3
+# Corporate IS — лабораторные работы №1–7
 
-Учебный справочник сотрудников на Django 5.2 и PostgreSQL 16. В Django Admin можно искать сотрудников по ФИО и должности, фильтровать по дате приёма.
+Учебный интернет-магазин со справочником сотрудников на Django 6.1 и PostgreSQL 16. В Django Admin можно искать сотрудников по ФИО и должности, фильтровать по дате приёма.
 
 ## Лабораторные работы
 
 1. [Лабораторная №1 — Django, PostgreSQL и Docker Compose](https://github.com/jennved/corporate-is-lab1/tree/lab-1). Справочник сотрудников и панель администратора.
 2. [Лабораторная №2 — Git и REST API](https://github.com/jennved/corporate-is-lab1/tree/lab-2). Отделы, связи между моделями и Django REST Framework. [Pull Request и саморевью](https://github.com/jennved/corporate-is-lab1/pull/1).
 3. [Лабораторная №3 — настройки Django, пользователи и оптимизация SQL](https://github.com/jennved/corporate-is-lab1/tree/lab-3). [Настройки](https://github.com/jennved/corporate-is-lab1/pull/2) · [Пользователи](https://github.com/jennved/corporate-is-lab1/pull/3) · [Логирование и SQL](https://github.com/jennved/corporate-is-lab1/pull/4).
+4. [Лабораторная №4 — Docker и Git Flow](https://github.com/jennved/corporate-is-lab1/tree/lab-4). Контейнеры Django и PostgreSQL, Ruff и pre-commit.
+5. [Лабораторная №5 — каталог интернет-магазина](https://github.com/jennved/corporate-is-lab1/tree/lab-5). Поиск PostgreSQL, фильтры, регистрация, отзывы и REST API.
+6. [Лабораторная №6 — корзина, заказы и JWT](https://github.com/jennved/corporate-is-lab1/tree/lab-6). [Оформление и панель менеджера](https://github.com/jennved/corporate-is-lab1/pull/7).
+7. [Лабораторная №7 — HTTPS, Git Flow и резервное копирование](https://github.com/jennved/corporate-is-lab1/tree/lab-7). [Журнал изменений](CHANGELOG.md).
 
-## Первый запуск
+## Запуск в Docker
 
-Нужны Python 3.12 и Docker с Compose v2. Откройте терминал в корне проекта. Команды для Linux и macOS приведены ниже. В Windows PowerShell замените вторую команду на `.venv\Scripts\Activate.ps1`.
+Для запуска нужны Git, Docker Engine с Compose v2 или Docker Desktop. Команды для нового клона выполняются в Bash.
+
+```bash
+git clone --branch develop https://github.com/jennved/corporate-is-lab1.git
+cd corporate-is-lab1
+cp .env.example .env
+```
+
+В файле `.env` задаются уникальный SECRET_KEY и пароль POSTGRES_PASSWORD. В DATABASE_URL используется тот же пароль. Для генерации обоих значений при наличии Python вместо копирования шаблона доступна команда `python3 init_env.py`.
+
+```bash
+docker compose up -d --build
+docker compose ps
+docker compose exec web python manage.py migrate
+docker compose exec web python manage.py setup_groups
+docker compose exec web python manage.py seed_catalog --images
+docker compose exec web python manage.py createsuperuser
+docker compose exec web python manage.py test
+```
+
+[Витрина](http://localhost:8000/) · [Панель администратора](http://localhost:8000/admin/) · [REST API](http://localhost:8000/api/) · [Сотрудники](http://localhost:8000/api/employees/)
+
+Для пустой базы демонстрационные записи загружаются командой `docker compose exec web python manage.py loaddata demo`. Чтение каталога доступно без входа. Для публикации отзыва требуется авторизация.
+
+### Сервисы и данные
+
+Сервис web запускается после успешной проверки db. В контейнере используется адрес db:5432, на хосте — 127.0.0.1 и POSTGRES_HOST_PORT. WEB_PORT задаёт порт веб-сервера на хосте. Исходный код подключён в /app. Изменения Python подхватываются автоматически, после изменения зависимостей требуется повторная сборка.
+
+Данные PostgreSQL хранятся в томе pgdata. Для существующей базы сохраняются прежние имя проекта Compose, POSTGRES_DB, POSTGRES_USER и POSTGRES_PASSWORD. Команда `docker compose down` сохраняет том, а `docker compose down -v` удаляет его вместе с данными.
+
+### Проверки на хосте
 
 ```bash
 python3 -m venv .venv
 source .venv/bin/activate
-python -m pip install -r requirements.txt
-python init_env.py
-docker compose up -d --wait
-python manage.py migrate
-python manage.py createsuperuser
-python manage.py runserver
+pip install -r requirements/dev.txt
+pre-commit install
+pre-commit run --all-files
 ```
 
-Скрипт init_env.py один раз создаёт .env из .env.example со случайными ключом и паролем. Сохраните этот файл локально. Для повторного запуска активируйте окружение, выполните `docker compose up -d` и после готовности базы запустите `python manage.py runserver`. Проект предназначен для локальной разработки с DEBUG=True.
+### Ветки
 
-## Проверка
-
-Откройте [Django Admin](http://127.0.0.1:8000/admin/), войдите под созданной учётной записью и в разделе «Сотрудники» нажмите Add. Заполните ФИО, должность и дату приёма, сохраните и повторите ещё дважды. Для быстрого просмотра на пустой базе можно загрузить копию трёх сотрудников и двух отделов командой `python manage.py loaddata demo`. Загрузка файла не создаёт событий в журнале админки.
-
-Во втором терминале с активным окружением проверьте данные и запустите тест формы.
-
-```bash
-docker compose exec db psql -U corporate_is -d corporate_is -c "SELECT * FROM employees_employee;"
-python manage.py test
-```
-
-Для остановки нажмите Ctrl+C в терминале сервера и выполните `docker compose down`. Данные сохранятся в томе pgdata.
+Релизы хранятся в main, разработка ведётся в develop. Ветки feature/* создаются от develop и возвращаются в неё через Pull Request с merge-коммитом. Ветки release/* создаются от develop, hotfix/* — от main. Релизы и исправления попадают в обе основные ветки.
 
 ## Лабораторная №2. REST API
 
-[PR №1 с саморевью](https://github.com/jennved/corporate-is-lab1/pull/1) добавляет отделы. Каждый сотрудник относится максимум к одному отделу. При удалении отдела сотрудники сохраняются, а поле department становится null.
-
-Команды запуска для настроенной базы текущей версии. При первом запуске достаточно инструкции в начале README. Если порт 8000 занят, укажите другой порт после runserver и замените его в адресах.
-
-```bash
-python -m pip install -r requirements.txt
-docker compose up -d --wait
-python manage.py migrate
-python manage.py runserver
-```
-
-Откройте [интерфейс DRF](http://127.0.0.1:8000/api/) в браузере. Учебный API разрешает изменения без авторизации. Запускайте его только локально с тестовыми данными.
-
-Для обоих ресурсов GET возвращает список, POST создаёт запись. По адресу с ID доступны GET, PUT, PATCH и DELETE. Пример для Bash с демонстрационными данными на пустой базе после `python manage.py loaddata demo` (curl 7.82+).
+В текущей версии запросы к сотрудникам и отделам требуют токена с правами на соответствующую операцию. Переменная ACCESS содержит действующий access-токен. Для обоих ресурсов GET возвращает список, POST создаёт запись. По адресу с ID доступны GET, PUT, PATCH и DELETE. Пример для Bash с демонстрационными данными на пустой базе после `docker compose exec web python manage.py loaddata demo` (curl 7.82+).
 
 ```bash
 api=http://127.0.0.1:8000/api
-curl "$api/departments/"
-curl "$api/employees/"
-curl "$api/employees/" --json '{"full_name":"Иванова Анна","position":"Менеджер","hired_at":"2026-09-15","department":1}'
+curl -H "Authorization: Bearer $ACCESS" "$api/departments/"
+curl -H "Authorization: Bearer $ACCESS" "$api/employees/"
+curl -H "Authorization: Bearer $ACCESS" "$api/employees/" --json '{"full_name":"Иванова Анна","position":"Менеджер","hired_at":"2026-09-15","department":1}'
 ```
 
 Из ответа POST скопируйте id созданной записи. Следующие команды изменят и удалят только выбранную запись.
 
 ```bash
 read -p "ID нового сотрудника: " id
-curl "$api/employees/$id/"
-curl -X PATCH "$api/employees/$id/" --json '{"position":"Ведущий менеджер"}'
-curl -i -X DELETE "$api/employees/$id/"
+curl -H "Authorization: Bearer $ACCESS" "$api/employees/$id/"
+curl -X PATCH -H "Authorization: Bearer $ACCESS" "$api/employees/$id/" --json '{"position":"Ведущий менеджер"}'
+curl -i -X DELETE -H "Authorization: Bearer $ACCESS" "$api/employees/$id/"
 ```
 
 После DELETE ожидается статус 204, при повторном GET по тому же ID — 404.
@@ -95,3 +102,101 @@ curl -i -X DELETE "$api/employees/$id/"
 | HTML с формой DRF | 15 | 2 |
 
 Поле department_name вызывало 13 однотипных запросов к отделам. Один и тот же отдел загружался 7 раз, второй — 6 раз. После select_related("department") данные сотрудников и названия отделов приходят одним запросом с LEFT OUTER JOIN. В HTML остаётся отдельный запрос для списка отделов в форме.
+
+## Лабораторная №5. Каталог
+
+Команда `seed_catalog --images` загружает 10 категорий и 30 товаров с изображениями. Повторный запуск обновляет записи по артикулу. Витрина выводит по 12 товаров на страницу, API товаров, сотрудников и отделов — по 20 записей в поле `results`.
+
+| Адрес | Назначение |
+| --- | --- |
+| [Каталог](http://localhost:8000/) | Поиск, фильтрация, сортировка и переход по страницам |
+| [Регистрация](http://localhost:8000/accounts/signup/) | Создание учётной записи покупателя |
+| [Категории](http://localhost:8000/api/catalog/categories/) | Список категорий с указанием родителя |
+| [Товары](http://localhost:8000/api/catalog/products/?category=kettles&price_max=3000&ordering=price) | Чайники до 3000 ₽ по возрастанию цены |
+| [Отзывы](http://localhost:8000/api/catalog/products/nb-001/reviews/) | GET возвращает опубликованные отзывы, POST принимает оценку от 1 до 5 и текст |
+
+Параметры витрины и API совпадают — `q`, `category`, `price_min`, `price_max`, `in_stock`, `on_sale`, `ordering` и `page`. Поиск учитывает русские словоформы, фразы в кавычках и исключения через минус. При опечатке витрина предлагает похожие названия.
+
+Один покупатель может оставить один отзыв на товар. Скрытые отзывы не участвуют в расчёте рейтинга.
+
+Тесты каталога запускаются командой `docker compose exec web python manage.py test catalog`.
+
+## Лабораторная №6. Корзина и заказы
+
+[Корзина](http://localhost:8000/cart/) · [Мои заказы](http://localhost:8000/orders/) · [Панель менеджера](http://localhost:8000/admin/orders/order/) · [Mailpit](http://localhost:8025/)
+
+При входе гостевая корзина объединяется с корзиной покупателя. При оформлении PostgreSQL блокирует строки товаров в порядке их идентификаторов. В заказе сохраняются цена и название на момент покупки. Курьерская доставка стоит 500 ₽ при сумме после скидки меньше 5 000 ₽. Самовывоз бесплатный.
+
+### Отмена и лимит промокода
+
+Отмена возвращает товары на склад. Счётчик промокода сохраняет каждое успешное оформление, включая отменённые заказы. Для акции с ограниченным числом применений это исключает повторное использование одного места в лимите через цикл покупок и отмен. При ошибке оформления транзакция откатывается, и попытка не учитывается.
+
+### Доступ и уведомления
+
+Команда `setup_groups` создаёт группу «Менеджеры магазина». У менеджера включён статус персонала, назначена эта группа и заполнена карточка сотрудника. Статус заказа меняется через действия в админке или API. Удаление заказов в админке запрещено. После фиксации транзакции письма поступают на SMTP-сервер mailpit:1025.
+
+| Метод и путь | Назначение |
+| --- | --- |
+| POST `/api/auth/token/` | По username и password выдаёт access на 15 минут и refresh на 7 дней |
+| POST `/api/auth/token/refresh/` | Обновляет access по refresh |
+| GET `/api/cart/` | Содержимое корзины и итоговая стоимость |
+| POST `/api/cart/items/` | Добавление товара по product и quantity |
+| PATCH, DELETE `/api/cart/items/<product_id>/` | Изменение количества или удаление |
+| GET, POST `/api/orders/` | Список заказов или оформление из корзины |
+| GET `/api/orders/<id>/` | Состав, суммы и история заказа |
+| POST `/api/orders/<id>/cancel/` | Отмена собственного нового заказа |
+| POST `/api/orders/<id>/status/` | Изменение статуса с правом orders.change_order |
+
+Каталог доступен без входа. Защищённые маршруты принимают `Authorization: Bearer <access>` или сессию Django. Без авторизации API возвращает 401, при нехватке прав — 403. Для покупателя чужой заказ возвращает 404. Чтение списка сотрудников требует права `employees.view_employee`.
+
+### Тесты и покрытие
+
+```bash
+docker compose exec web python manage.py test --settings=config.settings.test
+docker compose exec web coverage run manage.py test --settings=config.settings.test
+docker compose exec web coverage report
+```
+
+В контейнере прошли 37 тестов. Покрытие строк кода — **88%**. Дополнительные проверки охватывают недоступность почты после оформления, ограничение количества товара при PATCH и запрет отмены чужого заказа.
+
+## Локальный стенд HTTPS
+
+Окружение разработки использует [.env.example](.env.example), стенд — [.env.prod.example](.env.prod.example). APP_VERSION соответствует версии кода и тегу образа shop-web. SECRET_KEY подписывает данные Django, POSTGRES_DB, POSTGRES_USER и POSTGRES_PASSWORD задают отдельную базу, ALLOWED_HOSTS и CSRF_TRUSTED_ORIGINS ограничивают хосты и источники запросов. GUNICORN_WORKERS задаёт число процессов, LOG_LEVEL — уровень логирования.
+
+Первый запуск из корня проекта в Bash с OpenSSL и Python 3
+
+```bash
+umask 077
+mkdir -p nginx/certs backups
+python3 - <<'PY'
+import secrets
+from pathlib import Path
+template = Path(".env.prod.example").read_text()
+with open(".env.prod", "x") as file:
+    file.write(template.replace("change-me-50-random-characters", secrets.token_urlsafe(55))
+                       .replace("change-me", secrets.token_hex(24)))
+PY
+openssl req -x509 -nodes -newkey rsa:2048 -days 365 -keyout nginx/certs/localhost.key -out nginx/certs/localhost.crt -subj "/CN=localhost" -addext "subjectAltName=DNS:localhost,IP:127.0.0.1"
+prod() { docker compose -f docker-compose.prod.yml --env-file .env.prod "$@"; }
+prod up -d --build
+prod exec web python manage.py check --deploy
+prod exec web python manage.py seed_catalog --images
+prod exec web python manage.py setup_groups
+prod exec web python manage.py createsuperuser
+curl --cacert nginx/certs/localhost.crt https://localhost/healthz/
+```
+
+[Магазин](https://localhost/) использует самоподписанный сертификат. [Mailpit стенда](http://127.0.0.1:8026/) принимает письма с заказами. PostgreSQL доступен только в сети Compose.
+
+### Резервная копия
+
+```bash
+prod exec -T db pg_dump -U shop -Fc -f /tmp/shop.dump shop
+prod cp db:/tmp/shop.dump backups/shop.dump
+prod cp backups/shop.dump db:/tmp/restore.dump
+prod exec -T db createdb -U shop shop_restore
+prod exec -T db pg_restore -U shop --exit-on-error -d shop_restore /tmp/restore.dump
+prod exec -T db psql -U shop -d shop_restore -c 'SELECT count(*) FROM orders_order'
+```
+
+Восстановление выполняется в пустую базу shop_restore. Для отката между совместимыми версиями 1.0.1 и 1.0.0 при наличии обоих образов значение APP_VERSION в .env.prod меняется на целевую версию. Команда `prod up -d --no-build` переключает образ, `prod restart nginx` обновляет адрес приложения. Команда `prod down` останавливает стенд с сохранением томов.

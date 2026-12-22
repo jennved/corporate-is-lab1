@@ -3,3 +3,13 @@
 venv/
 __pycache__/
 *.sqlite3
+
+.ruff_cache/
+
+media/
+staticfiles/
+.coverage
+htmlcov/
+.env.prod
+nginx/certs/
+backups/
