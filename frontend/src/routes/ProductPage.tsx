@@ -20,7 +20,7 @@ export default function ProductPage() {
     <article className="details">
       <Breadcrumbs category={product.category} />
       <h1>{product.name}</h1>
-      <img className="product-image" src={product.image ?? '/no-image.svg'} alt={product.name} />
+      <img width="600" height="400" fetchPriority="high" className="product-image" src={product.image ?? '/no-image.svg'} alt={product.name} />
       <p className="muted">Артикул {product.sku}</p>
       <p className="price">
         {formatPrice(product.price)}

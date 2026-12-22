@@ -19,6 +19,7 @@ class AccessSerializer(serializers.Serializer):
 
 class CsrfSerializer(serializers.Serializer):
     csrf = serializers.CharField()
+    has_refresh = serializers.BooleanField()
 
 
 class CredentialsSerializer(serializers.Serializer):
@@ -41,7 +42,9 @@ class CookieView(APIView):
 class CsrfView(CookieView):
     @extend_schema(responses=CsrfSerializer)
     def get(self, request):
-        return Response({"csrf": get_token(request)})
+        return Response(
+            {"csrf": get_token(request), "has_refresh": bool(request.COOKIES.get(COOKIE))}
+        )
 
 
 class LoginView(CookieView):

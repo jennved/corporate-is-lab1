@@ -1,3 +1,4 @@
+import type { ComponentType } from 'react'
 import type { RouteObject } from 'react-router'
 import { orderQuery } from './api/orders'
 import { categoriesQuery, productQuery, productsQuery } from './api/queries'
@@ -9,6 +10,10 @@ import NotFoundPage from './routes/NotFoundPage'
 import ProductPage from './routes/ProductPage'
 import RootLayout from './routes/RootLayout'
 import RouteError from './routes/RouteError'
+
+const page = async (module: Promise<{ default: ComponentType }>) => ({
+  Component: (await module).default,
+})
 
 export const routes: RouteObject[] = [
   {
@@ -40,12 +45,12 @@ export const routes: RouteObject[] = [
           return null
         },
       },
-      { path: 'cart', lazy: async () => ({ Component: (await import('./cart/CartPage')).default }) },
-      { path: 'login', lazy: async () => ({ Component: (await import('./auth/LoginPage')).default }) },
-      { path: 'register', lazy: async () => ({ Component: (await import('./auth/RegisterPage')).default }) },
+      { path: 'cart', lazy: () => page(import('./cart/CartPage')) },
+      { path: 'login', lazy: () => page(import('./auth/LoginPage')) },
+      { path: 'register', lazy: () => page(import('./auth/RegisterPage')) },
       {
         path: 'checkout',
-        lazy: async () => ({ Component: (await import('./orders/CheckoutPage')).default }),
+        lazy: () => page(import('./orders/CheckoutPage')),
         loader: async ({ request }) => {
           await requireUser(request)
           return null
@@ -53,7 +58,7 @@ export const routes: RouteObject[] = [
       },
       {
         path: 'orders',
-        lazy: async () => ({ Component: (await import('./orders/OrdersPage')).default }),
+        lazy: () => page(import('./orders/OrdersPage')),
         loader: async ({ request }) => {
           await requireUser(request)
           return null
@@ -61,7 +66,7 @@ export const routes: RouteObject[] = [
       },
       {
         path: 'orders/:orderId',
-        lazy: async () => ({ Component: (await import('./orders/OrderPage')).default }),
+        lazy: () => page(import('./orders/OrderPage')),
         ErrorBoundary: RouteError,
         loader: async ({ request, params }) => {
           await requireUser(request)
@@ -80,7 +85,7 @@ export const routes: RouteObject[] = [
           {
             path: 'orders',
             // раздел менеджера загружается отдельным файлом, только когда он нужен
-            lazy: async () => ({ Component: (await import('./manager/ManagerOrdersPage')).default }),
+            lazy: () => page(import('./manager/ManagerOrdersPage')),
           },
         ],
       },

@@ -1,4 +1,4 @@
-# Corporate IS — лабораторные работы №1–9
+# Corporate IS — лабораторные работы №1–10
 
 Учебный интернет-магазин со справочником сотрудников на Django 6.1 и PostgreSQL 16. В Django Admin можно искать сотрудников по ФИО и должности, фильтровать по дате приёма.
 
@@ -13,6 +13,7 @@
 7. [Лабораторная №7 — HTTPS, Git Flow и резервное копирование](https://github.com/jennved/corporate-is-lab1/tree/lab-7). [Журнал изменений](CHANGELOG.md).
 8. [Лабораторная №8 — каталог на React и TypeScript](https://github.com/jennved/corporate-is-lab1/tree/lab-8). [Ревью ProductList](REVIEW.md).
 9. [Лабораторная №9 — авторизация, корзина и заказы на React](https://github.com/jennved/corporate-is-lab1/tree/lab-9). [Ревью обновления корзины](REVIEW.md).
+10. [Лабораторная №10 — публикация React через nginx и откат версий](https://github.com/jennved/corporate-is-lab1/tree/lab-10). [Ревью конфигурации](REVIEW.md).
 
 ## Запуск в Docker
 
@@ -180,7 +181,7 @@ with open(".env.prod", "x") as file:
 PY
 openssl req -x509 -nodes -newkey rsa:2048 -days 365 -keyout nginx/certs/localhost.key -out nginx/certs/localhost.crt -subj "/CN=localhost" -addext "subjectAltName=DNS:localhost,IP:127.0.0.1"
 prod() { docker compose -f docker-compose.prod.yml --env-file .env.prod "$@"; }
-prod up -d --build
+prod up -d --build --wait
 prod exec web python manage.py check --deploy
 prod exec web python manage.py seed_catalog --images
 prod exec web python manage.py setup_groups
@@ -294,3 +295,26 @@ unset E2E_PASSWORD
 ```
 
 Переменные E2E_BUYER и E2E_MANAGER задают другие логины, E2E_BASE_URL задаёт адрес витрины. По умолчанию используется http://localhost:5173. Для установленного Chromium предусмотрена переменная CHROMIUM_PATH.
+
+## Сборка и выпуск витрины
+
+С версии 1.2.0 стенд использует два образа с одинаковым тегом APP_VERSION — shop-web и shop-nginx. Для нового клона команды раздела «Локальный стенд HTTPS» выполняются на выбранном теге. При обновлении существующего стенда APP_VERSION в .env.prod должна совпадать с версией исходного кода. Команда `prod up -d --build --wait` ожидает готовности nginx, который проверяет /healthz/ по HTTPS с локальным сертификатом. Сквозная проверка из frontend выполняется после готовности стенда командой `E2E_BASE_URL=https://localhost npm run e2e` с тестовыми пользователями базы стенда.
+
+Переменная SUPPORT_PHONE в .env.prod задаёт телефон в подвале. При пересоздании nginx скрипт запуска формирует /config.js из цифр, пробелов, круглых скобок, дефиса и знака плюс. Файл отдаётся с no-store. Изменение номера не требует пересборки. В браузер передаются только публичные настройки.
+
+Для анализа сборки в каталоге frontend выполняется `ANALYZE=1 npm run build`. Отчёты stats.html и stats.json остаются вне dist. Вход и оформление загружаются при наведении или фокусе на соответствующей ссылке. В формах используется Zod с jitless, политика CSP запрещает выполнение строк JavaScript.
+
+### Откат на шаблоны Django и возврат
+
+Команды выполняются из корня проекта при наличии ранее собранных образов. Функция prod определена в разделе запуска стенда.
+
+```bash
+git switch --detach v1.1.0
+APP_VERSION=1.1.0 prod up -d --no-build --wait
+curl --cacert nginx/certs/localhost.crt https://localhost/healthz/
+git switch --detach v1.2.0
+APP_VERSION=1.2.0 prod up -d --no-build --wait
+curl --cacert nginx/certs/localhost.crt https://localhost/healthz/
+```
+
+В 1.1.0 используется nginx:1.29-alpine с конфигурацией из рабочего дерева. Compose версии 1.2.0 при подстановке старого номера потребует отсутствующий образ shop-nginx:1.1.0. Поэтому версия Compose и конфигурация nginx переключаются вместе с кодом. Данные в томах сохраняются.

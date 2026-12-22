@@ -476,6 +476,7 @@ export interface components {
         };
         Csrf: {
             csrf: string;
+            has_refresh: boolean;
         };
         /**
          * @description * `pickup` - Самовывоз
