@@ -1,11 +1,28 @@
 [
 {
+  "model": "employees.department",
+  "pk": 1,
+  "fields": {
+    "name": "Продажи",
+    "description": ""
+  }
+},
+{
+  "model": "employees.department",
+  "pk": 2,
+  "fields": {
+    "name": "Финансы",
+    "description": ""
+  }
+},
+{
   "model": "employees.employee",
   "pk": 1,
   "fields": {
     "full_name": "Анна Соколова",
     "position": "Аналитик",
-    "hired_at": "2024-06-10"
+    "hired_at": "2024-06-10",
+    "department": 2
   }
 },
 {
@@ -14,7 +31,8 @@
   "fields": {
     "full_name": "Иван Орлов",
     "position": "Менеджер",
-    "hired_at": "2025-03-05"
+    "hired_at": "2025-03-05",
+    "department": 1
   }
 },
 {
@@ -23,7 +41,8 @@
   "fields": {
     "full_name": "Ольга Миронова",
     "position": "Бухгалтер",
-    "hired_at": "2025-09-11"
+    "hired_at": "2025-09-11",
+    "department": 2
   }
 }
 ]

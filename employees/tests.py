@@ -2,7 +2,7 @@ from django.contrib.auth.models import User
 from django.test import TestCase
 from django.urls import reverse
 
-from .models import Employee
+from .models import Department, Employee
 
 
 class EmployeeAdminTests(TestCase):
@@ -15,3 +15,16 @@ class EmployeeAdminTests(TestCase):
         })
         self.assertRedirects(response, reverse("admin:employees_employee_changelist"))
         self.assertEqual(str(Employee.objects.get()), "Анна Соколова")
+
+
+class DepartmentTests(TestCase):
+    def test_removing_department_preserves_employee(self):
+        department = Department.objects.create(name="Продажи")
+        employee = Employee.objects.create(
+            full_name="Иван Орлов", position="Менеджер",
+            hired_at="2025-03-05", department=department,
+        )
+        self.assertEqual(department.employees.get(), employee)
+        department.delete()
+        employee.refresh_from_db()
+        self.assertIsNone(employee.department_id)
