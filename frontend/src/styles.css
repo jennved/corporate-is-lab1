@@ -366,3 +366,9 @@ button.secondary {
   border: 1px solid var(--success);
   border-radius: 8px;
 }
+
+.stars { border: 0; padding: 0; }
+.stars label { display: inline-block; cursor: pointer; }
+.stars input { position: absolute; opacity: 0; width: 1px; }
+.stars span { font-size: 2rem; color: #a45b00; }
+.stars input:focus-visible + span { outline: 2px solid var(--accent); }

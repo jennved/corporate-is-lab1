@@ -1,3 +1,6 @@
+import ReviewForm from '../components/ReviewForm'
+import { meQuery } from '../auth/session'
+import { useQuery } from '@tanstack/react-query'
 import AddToCartButton from '../components/AddToCartButton'
 import Breadcrumbs from "../components/Breadcrumbs"
 import { useSuspenseQuery } from '@tanstack/react-query'
@@ -8,6 +11,7 @@ import { formatPrice } from '../lib/format'
 
 export default function ProductPage() {
   const { slug } = useParams() as { slug: string }
+  const { data: me } = useQuery(meQuery())
   const { data: product } = useSuspenseQuery(productQuery(slug))
 
   return (
@@ -27,6 +31,7 @@ export default function ProductPage() {
       <p>{product.description}</p>
       <h2>Отзывы ({product.reviews_count})</h2>
       <Reviews slug={slug} />
+      {me && <ReviewForm key={slug} slug={slug} />}
     </article>
   )
 }
