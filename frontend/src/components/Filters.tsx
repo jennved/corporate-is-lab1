@@ -35,7 +35,7 @@ export default function Filters() {
     <form className="filters" role="search" onSubmit={(e) => e.preventDefault()}>
       <label>
         Поиск
-        <input type="search" value={values.get('q') ?? ''} onChange={(e) => update('q', e.target.value, true)} />
+        <input type="search" placeholder="Название товара" value={values.get('q') ?? ''} onChange={(e) => update('q', e.target.value, true)} />
       </label>
       <label>
         Цена от
@@ -84,6 +84,11 @@ export default function Filters() {
           ))}
         </select>
       </label>
+      {values.size > 0 && <button type="button" className="reset" onClick={() => {
+        window.clearTimeout(timer.current)
+        setDraft({ source: searchParams, values: new URLSearchParams() })
+        setSearchParams({})
+      }}>Сбросить всё</button>}
     </form>
   )
 }
