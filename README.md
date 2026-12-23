@@ -2,7 +2,7 @@
 
 Учебный интернет-магазин со справочником сотрудников на Django 6.1 и PostgreSQL 16. В Django Admin можно искать сотрудников по ФИО и должности, фильтровать по дате приёма.
 
-[Скачать демо для браузера](https://raw.githubusercontent.com/jennved/corporate-is-lab1/main/docs/shop-demo.zip)
+[**Открыть интернет-магазин**](https://jennved.github.io/hr-platform/shop/) · [Скачать демо для браузера](https://raw.githubusercontent.com/jennved/corporate-is-lab1/main/docs/shop-demo.zip)
 
 Упрощённое демо на тестовых товарах показывает поиск, фильтры, карточки и корзину. Для проверки полного интерфейса, авторизации и заказов нужен локальный запуск.
 
