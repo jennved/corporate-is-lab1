@@ -1,5 +1,11 @@
 # Corporate IS — лабораторные работы №1–9
 
+## Лабораторная №9 — Гостевая корзина на React
+
+[![Гостевая корзина на React](docs/history/09.png)](docs/history/09.png)
+
+[Все этапы разработки](https://github.com/jennved/corporate-is-lab1#как-менялся-сайт) · [Актуальное демо магазина](https://jennved.github.io/corporate-is-lab1/?v=studio2)
+
 Учебный интернет-магазин со справочником сотрудников на Django 6.1 и PostgreSQL 16. В Django Admin можно искать сотрудников по ФИО и должности, фильтровать по дате приёма.
 
 ## Лабораторные работы
