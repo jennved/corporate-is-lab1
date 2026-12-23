@@ -469,3 +469,12 @@ dialog::backdrop { background: rgb(20 30 55 / 45%); }
 .cart-lines td {border:0;padding:6px}
 .cart-lines td:first-child {grid-column:1/-1}
 }
+
+.promo{position:relative;isolation:isolate;overflow:hidden;padding:28px 36px;background:linear-gradient(112deg,#302139,#612b42 55%,#ed784c);border-radius:22px;color:white;margin:0 0 24px}
+.promo:before{content:"";width:340px;height:340px;position:absolute;top:-50px;right:8%;z-index:-1;background:linear-gradient(150deg,#ffb071,#ef5725);border-radius:50%;box-shadow:0 0 0 24px #ffffff12,0 0 0 48px #ffffff12,0 0 0 72px #ffffff12}
+.promo img{position:absolute;height:114%;width:48%;object-fit:contain;right:0;top:-7%;background:none;filter:drop-shadow(6px 15px 10px #39102460);transform:rotate(-25deg);z-index:-1}
+.promo strong{display:block;font-size:clamp(28px,3vw,48px);letter-spacing:-.05em;line-height:1.05;margin:12px 0}
+.promo span{font-size:11px;font-weight:700;letter-spacing:.13em;color:#ffcbab}
+.promo a,.promo button{display:inline-block;margin-top:8px;color:#422034;border:none;border-radius:26px;background:#fff;padding:11px 20px;font-weight:650;text-decoration:none}
+.promo a:hover,.promo button:hover{background:#ffdfca}
+@media(max-width:720px){.promo{padding:18px;margin-bottom:16px}.promo strong{font-size:24px;max-width:62%}.promo img{right:-9%;width:58%}.promo:before{width:160px;height:160px;top:6px;right:-40px}.promo span{font-size:9px}.promo a,.promo button{font-size:12px;padding:8px 12px}}
