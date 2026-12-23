@@ -1,5 +1,11 @@
 # Corporate IS — Lab 1
 
+## Лабораторная №1 — Справочник сотрудников в Django Admin
+
+[![Справочник сотрудников в Django Admin](docs/history/01.png)](docs/history/01.png)
+
+[Все этапы разработки](https://github.com/jennved/corporate-is-lab1#как-менялся-сайт) · [Актуальное демо магазина](https://jennved.github.io/corporate-is-lab1/?v=studio2)
+
 Учебный справочник сотрудников на Django 5.2 и PostgreSQL 16. В Django Admin можно искать сотрудников по ФИО и должности, фильтровать по дате приёма.
 
 ## Первый запуск
