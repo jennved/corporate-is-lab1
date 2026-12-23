@@ -16,6 +16,14 @@ export default function CatalogPage() {
 
   return (
     <>
+      {!searchParams.size && (
+        <div className="promo">
+          <span>ВИТРИНА · ПОДБОРКА</span>
+          <strong>В ритме музыки</strong>
+          <Link to="/?q=наушники">Все наушники →</Link>
+          <img alt="" src="/catalog/HP-002.svg" />
+        </div>
+      )}
       <h1>Каталог</h1>
       <Filters key={query.category ?? ''} />
       {isPending ? (
