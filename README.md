@@ -2,17 +2,63 @@
 
 Учебный интернет-магазин со справочником сотрудников на Django 6.1 и PostgreSQL 16. В Django Admin можно искать сотрудников по ФИО и должности, фильтровать по дате приёма.
 
-[**Открыть демо магазина и протестировать**](https://jennved.github.io/corporate-is-lab1/?v=studio2) · [Скачать демо для браузера](https://raw.githubusercontent.com/jennved/corporate-is-lab1/main/docs/shop-demo.zip)
+[**Открыть демо магазина и протестировать**](https://jennved.github.io/corporate-is-lab1/?v=studio2) · [Как менялся сайт — 10 снимков](#как-менялся-сайт) · [Скачать демо для браузера](https://raw.githubusercontent.com/jennved/corporate-is-lab1/main/docs/shop-demo.zip)
 
 **Это только демо.** Заказы учебные, без оплаты и реальной доставки. Для проверки добавьте товар в корзину, оформите заказ как покупатель и в этой же вкладке выберите «Менеджер» → «Заказы магазина».
 
-![Витрина магазина](docs/catalog.png)
+[![Открыть актуальную витрину магазина «Полка»](docs/catalog.png)](https://jennved.github.io/corporate-is-lab1/?v=studio2)
 
 В демо доступны три режима. Гость просматривает каталог и наполняет корзину. Покупатель оформляет заказ с доставкой или самовывозом, применяет промокод `STUDENT10` и видит свои заказы. Менеджер просматривает все заказы, меняет статус и указывает причину отмены.
 
 Переключатель ролей сохраняет изменения до перезагрузки страницы. Данные вымышлены. Для проверки JWT, прав на сервере, базы данных и отправки писем нужен локальный запуск.
 
 Для просмотра без сети распакуйте ZIP и откройте `shop-demo.html` в браузере.
+
+## Как менялся сайт
+
+[01–04 · Справочник](#directory) · [05–07 · Магазин на Django](#shop) · [08–10 · React](#react)
+
+Нажмите на снимок, чтобы рассмотреть его целиком. Ссылка под ним открывает код соответствующей лабораторной.
+
+<a id="directory"></a>
+
+### 01–04 · Справочник и API
+
+| 01 · Справочник сотрудников | 02 · Карточка сотрудника в API |
+| --- | --- |
+| [![Справочник сотрудников](docs/history/01.png)](docs/history/01.png) | [![Карточка сотрудника в API](docs/history/02.png)](docs/history/02.png) |
+| Имя, должность и дата приёма в Django Admin. | У сотрудника появилась связь с отделом. |
+| [Код lab-1](https://github.com/jennved/corporate-is-lab1/tree/lab-1) | [Код lab-2](https://github.com/jennved/corporate-is-lab1/tree/lab-2) |
+
+| 03 · Список с названиями отделов | 04 · Справочник с отделами |
+| --- | --- |
+| [![Список с названиями отделов](docs/history/03.png)](docs/history/03.png) | [![Справочник с отделами](docs/history/04.png)](docs/history/04.png) |
+| Названия отделов загружаются вместе с сотрудниками. | Django перенесён в Docker. Интерфейс админки сохранён. |
+| [Код lab-3](https://github.com/jennved/corporate-is-lab1/tree/lab-3) | [Код lab-4](https://github.com/jennved/corporate-is-lab1/tree/lab-4) |
+
+<a id="shop"></a>
+
+### 05–07 · Магазин на Django
+
+| 05 · Каталог на Django | 06 · Корзина с двумя товарами | 07 · Оформление заказа |
+| --- | --- | --- |
+| [![Каталог на Django](docs/history/05.png)](docs/history/05.png) | [![Корзина с двумя товарами](docs/history/06.png)](docs/history/06.png) | [![Оформление заказа](docs/history/07.png)](docs/history/07.png) |
+| На смену справочнику как главному экрану пришла витрина. | Можно менять количество и удалять позиции. | Выпуск с HTTPS и проверкой телефона. На снимке — форма заказа. |
+| [Код lab-5](https://github.com/jennved/corporate-is-lab1/tree/lab-5) | [Код lab-6](https://github.com/jennved/corporate-is-lab1/tree/lab-6) | [Код lab-7](https://github.com/jennved/corporate-is-lab1/tree/lab-7) |
+
+<a id="react"></a>
+
+### 08–10 · Витрина на React
+
+| 08 · Каталог на React | 09 · Гостевая корзина на React | 10 · Карточка товара на React |
+| --- | --- | --- |
+| [![Каталог на React](docs/history/08.png)](docs/history/08.png) | [![Гостевая корзина на React](docs/history/09.png)](docs/history/09.png) | [![Карточка товара на React](docs/history/10.png)](docs/history/10.png) |
+| Фильтры восстанавливаются из адреса страницы. | При входе гостевые позиции переносятся в корзину покупателя. | Собранный клиент с прямой ссылкой на товар. |
+| [Код lab-8](https://github.com/jennved/corporate-is-lab1/tree/lab-8) | [Код lab-9](https://github.com/jennved/corporate-is-lab1/tree/lab-9) | [Код lab-10](https://github.com/jennved/corporate-is-lab1/tree/lab-10) |
+
+Снимки сделаны по меткам лабораторных на учебных данных. Для № 5–10 использована изолированная база без расширения pg_trgm. Поиск с опечатками на снимках не проверялся.
+
+[Открыть сегодняшнюю версию магазина «Полка»](https://jennved.github.io/corporate-is-lab1/?v=studio2) · Демо без оплаты и доставки.
 
 ## Лабораторные работы
 
