@@ -1,5 +1,11 @@
 # Corporate IS — лабораторные №1 и №2
 
+## Лабораторная №2 — Карточка сотрудника в REST API
+
+[![Карточка сотрудника в REST API](docs/history/02.png)](docs/history/02.png)
+
+[Все этапы разработки](https://github.com/jennved/corporate-is-lab1#как-менялся-сайт) · [Актуальное демо магазина](https://jennved.github.io/corporate-is-lab1/?v=studio2)
+
 Учебный справочник сотрудников на Django 5.2 и PostgreSQL 16. В Django Admin можно искать сотрудников по ФИО и должности, фильтровать по дате приёма.
 
 ## Первый запуск
