@@ -25,7 +25,7 @@ export default function CartPage() {
       {changes?.map(({name, before, after}) => (
         <p key={name} role="status">{name}. Цена изменилась: было {formatPrice(before)}, стало {formatPrice(after)}</p>
       ))}
-      <table className="table">
+      <table className="table cart-lines">
         <tbody>
           {cart.items.map((item) => (
             <tr key={item.product_id}>
@@ -50,7 +50,8 @@ export default function CartPage() {
                   +
                 </button>
               </td>
-              <td>{formatPrice(item.total)}</td>
+              <td><strong>{formatPrice(item.total)}</strong></td>
+              <td><button className="remove" type="button" onClick={() => cart.setQuantity(item.product_id, 0)}>Удалить</button></td>
             </tr>
           ))}
         </tbody>

@@ -49,7 +49,8 @@ export default function ProductPhoto({
   product: Product
   large?: boolean
 }) {
-  const src = photoUrl(product.image)
+  const art = /^(NB|SP|HP|KT|VC|BK)-00[1-8]$/.test(product.sku) ? '/catalog/' + product.sku + '.svg' : fallback
+  const src = product.image ? photoUrl(product.image) : art
   return (
     <img
       key={src}
@@ -61,7 +62,7 @@ export default function ProductPhoto({
       src={src}
       alt={large ? product.name : ''}
       onLoad={({ currentTarget: img }) => {
-        if (isSeedTile(img, product.sku)) img.src = fallback
+        if (isSeedTile(img, product.sku)) img.src = art
       }}
       onError={({ currentTarget: img }) => {
         if (img.getAttribute('src') !== fallback) img.src = fallback

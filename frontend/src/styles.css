@@ -442,3 +442,30 @@ dialog::backdrop { background: rgb(20 30 55 / 45%); }
   .filters input[type=number] { width:100% }
   .filters label.inline { gap:2px }
 }
+
+:root {--accent:#bc381a;--bg:#fafafa;--text:#29292f;--border:#ecebea;--muted:#63636b}
+.header {background:white;border-bottom:1px solid var(--border);justify-content:space-between}
+.header a,.nav,.progress {color:var(--text)}
+.header .brand,.nav a.active,.price {color:var(--accent)}
+.brand:before {background-color:#de4826;border-radius:10px}
+.layout {max-width:1450px;margin:auto;gap:24px}
+.categories a.active,.categories a:hover,.filters .reset,.badge {background:#fff0eb;color:#ad3217}
+.card {position:relative;padding:12px;border-radius:16px;transition:box-shadow .15s}
+.card:hover {box-shadow:0 10px 24px #25120812}
+.card h2 {font-size:16px}
+.card h2 a::after{content:'';position:absolute;inset:0;border-radius:16px}
+.card button {position:relative;z-index:1}
+.card .price {font-size:19px}
+.card .muted {font-size:13px}
+.card-image,.product-image {background:#f3f3f4}
+.card .badge {position:absolute;top:20px;left:20px;pointer-events:none}
+.cart-lines .remove {color:var(--accent);background:white;border:none}
+.cart-lines td {padding:16px 6px}
+.cart-lines .qty button {background:#fff0eb;color:var(--accent);border:none}
+.cart-lines ~ .price {text-align:right;padding:16px;background:#fff3ec;border-radius:12px}
+@media(min-width:1200px){.grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:680px){
+.cart-lines tr {display:grid;grid-template-columns:1fr 1fr;border-bottom:1px solid var(--border)}
+.cart-lines td {border:0;padding:6px}
+.cart-lines td:first-child {grid-column:1/-1}
+}
