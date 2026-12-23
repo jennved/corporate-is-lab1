@@ -296,21 +296,14 @@ PRODUCTS = [
     ),
 ]
 
-COLORS = {
-    "laptops": "#4c6ef5",
-    "smartphones": "#15aabf",
-    "headphones": "#7950f2",
-    "kettles": "#fd7e14",
-    "vacuums": "#40c057",
-    "programming": "#e64980",
-    "business": "#868e96",
-}
 
-
-def make_image(sku, color):
-    image = Image.new("RGB", (600, 400), color)
+def make_image(sku):
+    image = Image.new("RGB", (600, 400), "#f1f3f5")
     draw = ImageDraw.Draw(image)
-    draw.text((30, 30), sku, fill="white", font_size=64)
+    stroke = "#9ba6b3"
+    draw.rounded_rectangle((241, 150, 359, 250), radius=16, outline=stroke, width=6)
+    draw.ellipse((263, 171, 283, 191), outline=stroke, width=5)
+    draw.line([(244, 229), (272, 202), (291, 217), (325, 182), (356, 215)], stroke, 6)
     buffer = io.BytesIO()
     image.save(buffer, format="PNG")
     return ContentFile(buffer.getvalue(), name=f"{sku.lower()}.png")
@@ -346,7 +339,7 @@ class Command(BaseCommand):
             )
             created_count += created
             if options["images"] and not product.image:
-                product.image.save(f"{sku.lower()}.png", make_image(sku, COLORS[category_slug]))
+                product.image.save(f"{sku.lower()}.png", make_image(sku))
 
         self.stdout.write(
             self.style.SUCCESS(

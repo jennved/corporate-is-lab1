@@ -1,0 +1,11 @@
+<div class="photo-frame">
+  <svg aria-hidden="true" viewBox="0 0 48 48" width="48" height="48" fill="none" stroke="currentColor" stroke-width="2.4">
+    <rect x="4" y="7" width="40" height="34" rx="6"/>
+    <circle cx="16" cy="18" r="3"/>
+    <path d="M5 34l11-10 6 6 11-12 10 10"/>
+  </svg>
+  {% if not product.image %}<span>Нет фото</span>{% endif %}
+  {% if product.image %}
+    <img src="{{ product.image.url }}" alt="{{ product.name }}" width="600" height="400" loading="lazy">
+  {% endif %}
+</div>

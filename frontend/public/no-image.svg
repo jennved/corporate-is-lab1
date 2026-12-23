@@ -1,1 +1,9 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 210"><rect width="300" height="210" fill="#f3f5fa"/><path d="M110 80l40-20 40 20v50l-40 20-40-20zM110 80l40 20 40-20m-40 20v50" fill="none" stroke="#8292ab" stroke-width="4"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 400">
+ <rect width="600" height="400" fill="#f1f3f5"/>
+ <g fill="none" stroke="#9ba6b3" stroke-width="6" stroke-linecap="round" stroke-linejoin="round">
+  <rect x="252" y="146" width="96" height="82" rx="14"/>
+  <circle cx="280" cy="172" r="8"/>
+  <path d="M253 210l22-18 17 14 29-29 26 26"/>
+ </g>
+ <text x="300" y="272" text-anchor="middle" fill="#626f80" font-size="26" font-family="system-ui,sans-serif">Нет фото</text>
+</svg>
