@@ -1,3 +1,4 @@
+import ProductPhoto from '../components/ProductPhoto'
 import AddToCartButton from '../components/AddToCartButton'
 import { useQueryClient } from '@tanstack/react-query'
 import { Link } from 'react-router'
@@ -11,7 +12,7 @@ export default function ProductCard({ product }: { product: Product }) {
 
   return (
     <article className="card">
-      <img className="card-image" src={product.image ?? '/no-image.svg'} alt="" loading="lazy" />
+      <ProductPhoto product={product} />
       <span className="muted">{product.category.name}</span>
       <h2>
         <Link to={`/products/${product.slug}`} onMouseEnter={prefetch} onFocus={prefetch}>
