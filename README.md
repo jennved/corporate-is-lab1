@@ -1,5 +1,11 @@
 # Corporate IS — лабораторные работы №1–5
 
+## Лабораторная №5 — Каталог товаров на Django
+
+[![Каталог товаров на Django](docs/history/05.png)](docs/history/05.png)
+
+[Все этапы разработки](https://github.com/jennved/corporate-is-lab1#как-менялся-сайт) · [Актуальное демо магазина](https://jennved.github.io/corporate-is-lab1/?v=studio2)
+
 Учебный интернет-магазин со справочником сотрудников на Django 5.2 и PostgreSQL 16. В Django Admin можно искать сотрудников по ФИО и должности, фильтровать по дате приёма.
 
 ## Лабораторные работы
