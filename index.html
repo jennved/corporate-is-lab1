@@ -6,6 +6,29 @@ dialog{width:min(560px,96vw);padding:22px;max-height:92dvh;color:inherit}dialog:
 @media(max-width:1180px){main{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:930px){main{grid-template-columns:repeat(2,minmax(0,1fr))}header form{order:6;flex-basis:100%}#logo{min-width:auto;margin-right:auto}}
 @media(max-width:710px){.layout{display:block}#mobile{display:inline-block}aside{display:none;margin-bottom:15px}aside.show{display:block}main{gap:8px}article{padding:9px}.cost b{font-size:16px}h3{font-size:13px}#logo{font-size:20px}#logo svg{width:26px}header{gap:6px;padding-top:12px}header select,header button{font-size:12px;padding:9px 6px}#profile{max-width:116px}h1{font-size:20px}.line{grid-template-columns:60px 1fr;gap:8px}dialog{padding:14px}.sale{left:10px;top:10px}#sortBy{font-size:12px}nav{gap:3px}.step button{padding:8px}.item{overflow-wrap:anywhere}}
+.promo{position:relative;isolation:isolate;overflow:hidden;padding:28px 36px;background:linear-gradient(112deg,#302139,#612b42 55%,#ed784c);border-radius:22px;color:white;margin:0 0 24px}
+.promo:before{content:"";width:340px;height:340px;position:absolute;top:-50px;right:8%;z-index:-1;background:linear-gradient(150deg,#ffb071,#ef5725);border-radius:50%;box-shadow:0 0 0 24px #ffffff12,0 0 0 48px #ffffff12,0 0 0 72px #ffffff12}
+.promo img{position:absolute;height:114%;width:48%;object-fit:contain;right:0;top:-7%;background:none;filter:drop-shadow(6px 15px 10px #39102460);transform:rotate(-25deg);z-index:-1}
+.promo strong{display:block;font-size:clamp(28px,3vw,48px);letter-spacing:-.05em;line-height:1.05;margin:12px 0}
+.promo span{font-size:11px;font-weight:700;letter-spacing:.13em;color:#ffcbab}
+.promo a,.promo button{display:inline-block;margin-top:8px;color:#422034;border:none;border-radius:26px;background:#fff;padding:11px 20px;font-weight:650;text-decoration:none}
+.promo a:hover,.promo button:hover{background:#ffdfca}
+@media(max-width:720px){.promo{padding:18px;margin-bottom:16px}.promo strong{font-size:24px;max-width:62%}.promo img{right:-9%;width:58%}.promo:before{width:160px;height:160px;top:6px;right:-40px}.promo span{font-size:9px}.promo a,.promo button{font-size:12px;padding:8px 12px}}
+
+body{background:#f6f5f3;max-width:1560px}
+header{padding:16px 0}
+#logo{letter-spacing:-1.6px;font-size:29px}
+nav button.active,#basket{background:#28232f;color:white}
+nav button{padding:9px 18px;font-weight:600}
+.layout{gap:20px;grid-template-columns:215px minmax(0,1fr)}
+aside{border:none;box-shadow:0 5px 20px #372c1908}
+article{border:none;border-radius:18px;box-shadow:0 4px 14px #35231108;transition:.18s}
+article:hover{transform:translateY(-3px)}
+article img{background:linear-gradient(140deg,#f8f6f4,#ecebe9)}
+.sale{background:#292433;color:white;border-radius:8px}
+.primary{border-radius:12px}
+.layout:has(.orders) .promo{display:none}
+@media(max-width:710px){#logo{font-size:21px}nav button{padding:8px 11px}}
 </style>
 <header><button id=logo onclick="resetAll();catalog()"><svg viewBox="0 0 40 40"><rect width="40" height="40" rx="12" fill="#e54b29"/><path d="M10 15h20l2 15H8zM15 17v-4a5 5 0 0 1 10 0v4" stroke="white" fill="none" stroke-width="2"/></svg>Полка</button>
 <form onsubmit="event.preventDefault();catalog()"><input id=q type=search aria-label="Поиск" placeholder="Найти товар или артикул" oninput="catalog()"><button>Найти</button></form>
@@ -16,7 +39,7 @@ dialog{width:min(560px,96vw);padding:22px;max-height:92dvh;color:inherit}dialog:
 <details open><summary>Цена, ₽</summary><p class=row><input type=number min=0 id=low placeholder="От" aria-label="Цена от"><input type=number min=0 id=high placeholder="До" aria-label="Цена до"></p></details>
 <details open><summary>Предложения</summary><label><input id=available type=checkbox> В наличии</label><label><input id=discount type=checkbox> Со скидкой</label></details>
 </aside>
-<div><section><h1>Каталог товаров</h1><section id=filters><small id=found aria-live=polite></small><button id=mobile onclick="side.classList.toggle('show')">Фильтры</button><select id=sortBy aria-label="Сортировка" onchange="draw()"><option value="0">По умолчанию</option><option value="1">Сначала дешевле</option><option value="-1">Сначала дороже</option><option value="2">По названию</option></select></section></section>
+<div><div class="promo"><span>АУДИО · ПОДБОРКА</span><strong>В ритме музыки</strong><button onclick="resetAll();types.querySelector('[value=headphones]').checked=true;draw();grid.scrollIntoView({behavior:'smooth'})">Все наушники →</button><img alt="" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyODAgMTg2Ij48ZGVmcz48bGluZWFyR3JhZGllbnQgaWQ9ImciIHgyPSIxIiB5Mj0iMSI+PHN0b3Agc3RvcC1jb2xvcj0iIzE2MTkzMSIvPjxzdG9wIG9mZnNldD0iLjQ4IiBzdG9wLWNvbG9yPSIjNDY1MDcxIi8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjZmZjODllIi8+PC9saW5lYXJHcmFkaWVudD48bGluZWFyR3JhZGllbnQgaWQ9Im0iPjxzdG9wIHN0b3AtY29sb3I9IiM2MjY3NzQiLz48c3RvcCBvZmZzZXQ9Ii4zNiIgc3RvcC1jb2xvcj0iI2ZhZmFmYSIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iIzc5N2M4NyIvPjwvbGluZWFyR3JhZGllbnQ+PC9kZWZzPjxlbGxpcHNlIGN4PSIxNDAiIGN5PSIxNTgiIHJ4PSI4MiIgcnk9IjUiIG9wYWNpdHk9Ii4wOCIvPjxnIHRyYW5zZm9ybT0icm90YXRlKDEyIDE0MCA5MCkiPjxwYXRoIGQ9Ik04MiAxMTFDNjAgNCAyMTYgNCAxOTggMTExIiBmaWxsPSJub25lIiBzdHJva2U9IiMyNjI5MzAiIHN0cm9rZS13aWR0aD0iMTQiLz48cGF0aCBkPSJNNzkgMTAxQzcxIDEzIDIwNCAxMyAyMDEgMTA0IiBmaWxsPSJub25lIiBzdHJva2U9InVybCgjbSkiIHN0cm9rZS13aWR0aD0iNCIvPjxnIHRyYW5zZm9ybT0iIHJvdGF0ZSgtMTQgOTMgMTI2KSI+PHJlY3QgeD0iNzgiIHk9Ijg5IiB3aWR0aD0iMzkiIGhlaWdodD0iNjkiIHJ4PSIxOCIgZmlsbD0iIzIwMjIyNiIvPjxyZWN0IHg9IjcxIiB5PSI5NCIgd2lkdGg9IjMxIiBoZWlnaHQ9IjU4IiByeD0iMTUiIGZpbGw9InVybCgjZykiLz48cGF0aCBkPSJNODcgMTA2djMzIiBzdHJva2U9IiNmZmZmZmY3MCIgc3Ryb2tlLXdpZHRoPSIzIi8+PC9nPjxnIHRyYW5zZm9ybT0idHJhbnNsYXRlKDI4MCAwKSBzY2FsZSgtMSAxKSByb3RhdGUoLTE0IDkzIDEyNikiPjxyZWN0IHg9Ijc4IiB5PSI4OSIgd2lkdGg9IjM5IiBoZWlnaHQ9IjY5IiByeD0iMTgiIGZpbGw9IiMyMDIyMjYiLz48cmVjdCB4PSI3MSIgeT0iOTQiIHdpZHRoPSIzMSIgaGVpZ2h0PSI1OCIgcng9IjE1IiBmaWxsPSJ1cmwoI2cpIi8+PHBhdGggZD0iTTg3IDEwNnYzMyIgc3Ryb2tlPSIjZmZmZmZmNzAiIHN0cm9rZS13aWR0aD0iMyIvPjwvZz48L2c+PC9zdmc+"></div><section><h1>Каталог товаров</h1><section id=filters><small id=found aria-live=polite></small><button id=mobile onclick="side.classList.toggle('show')">Фильтры</button><select id=sortBy aria-label="Сортировка" onchange="draw()"><option value="0">По умолчанию</option><option value="1">Сначала дешевле</option><option value="-1">Сначала дороже</option><option value="2">По названию</option></select></section></section>
 <main id=grid></main></div></div>
 <footer>Демонстрационный магазин · Все данные вымышлены. Заказы доступны в этой вкладке до перезагрузки.</footer>
 <dialog id=popup aria-labelledby=heading><section><b id=heading></b><button onclick="popup.close()">Закрыть</button></section><div id=content></div></dialog>
