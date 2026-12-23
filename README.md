@@ -1,5 +1,11 @@
 # Corporate IS — лабораторные работы №1–10
 
+## Лабораторная №10 — Карточка книги на React
+
+[![Карточка книги на React](docs/history/10.png)](docs/history/10.png)
+
+[Все этапы разработки](https://github.com/jennved/corporate-is-lab1#как-менялся-сайт) · [Актуальное демо магазина](https://jennved.github.io/corporate-is-lab1/?v=studio2)
+
 Учебный интернет-магазин со справочником сотрудников на Django 6.1 и PostgreSQL 16. В Django Admin можно искать сотрудников по ФИО и должности, фильтровать по дате приёма.
 
 ## Лабораторные работы
